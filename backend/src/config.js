@@ -36,7 +36,7 @@ export const validarConfig = () => {
     console.error(
       "[config] Faltan variables de entorno:",
       faltan.join(", "),
-      "\nEn Docker: backend/.env + .env en la raíz del proyecto (para docker compose).",
+      "\nCopia .env.example a .env (raíz para docker compose, o backend/.env para desarrollo local). Ver backend/README.md.",
     );
     process.exit(1);
   }
