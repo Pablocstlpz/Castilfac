@@ -208,7 +208,7 @@
     "academicTitle": "Proyecto Académico",
     "academicDesc": "Este sistema es el resultado de meses de esfuerzo, diseño y aprendizaje continuo en el ciclo superior de Desarrollo de Aplicaciones Web.",
     "techTitle": "Tecnología Moderna",
-    "techDesc": "Desarrollado con las herramientas más punteras: Angular 19 para el frontend, Node.js para el backend y Tailwind CSS para un diseño 100% responsivo.",
+    "techDesc": "Desarrollado con las herramientas más punteras: Angular 21 para el frontend, Node.js para el backend y Tailwind CSS para un diseño 100% responsivo.",
     "ctaTitle": "¿Te interesa probarlo?",
     "ctaDesc": "Echa un vistazo a los planes o escríbenos: hecho a mano por un alumno de DAW, abierto a sugerencias.",
     "ctaButton": "Ver planes y precios"
@@ -230,7 +230,7 @@
     "backendDesc": "Servidor robusto que gestiona la lógica de negocio, el cálculo de presupuestos y la seguridad mediante tokens JWT y CORS.",
     "dbTitle": "Base de Datos",
     "dbDesc": "Arquitectura Multi-Tenant estructurada para garantizar el aislamiento y la privacidad de los datos de cada taller registrado.",
-    "techAngular": "Angular 17+",
+    "techAngular": "Angular 21",
     "techTailwind": "Tailwind CSS",
     "techMaterial": "Angular Material",
     "techNode": "Node.js",

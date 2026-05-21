@@ -383,7 +383,7 @@
     "academicTitle": "Academic Project",
     "academicDesc": "This system is the result of months of effort, design and continuous learning in the Web Application Development higher cycle.",
     "techTitle": "Modern Technology",
-    "techDesc": "Built with cutting-edge tools: Angular 19 for the frontend, Node.js for the backend and Tailwind CSS for a fully responsive design.",
+    "techDesc": "Built with cutting-edge tools: Angular 21 for the frontend, Node.js for the backend and Tailwind CSS for a fully responsive design.",
     "ctaTitle": "Interested in trying it?",
     "ctaDesc": "Check out the plans or write to us: handmade by a DAW student, open to suggestions.",
     "ctaButton": "View plans and pricing"
@@ -405,7 +405,7 @@
     "backendDesc": "Robust server managing business logic, quote calculation and security via JWT tokens and CORS.",
     "dbTitle": "Database",
     "dbDesc": "Multi-tenant architecture structured to guarantee isolation and privacy of each registered workshop's data.",
-    "techAngular": "Angular 17+",
+    "techAngular": "Angular 21",
     "techTailwind": "Tailwind CSS",
     "techMaterial": "Angular Material",
     "techNode": "Node.js",
