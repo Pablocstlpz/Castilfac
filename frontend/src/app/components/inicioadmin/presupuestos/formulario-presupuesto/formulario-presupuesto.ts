@@ -188,7 +188,7 @@ export class FormularioPresupuesto implements OnInit {
   agregarElemento(): void {
     this.presupuesto.elementos.push({
       descripcion: '',
-      tipo_producto: null, //el usuario selecciona el tipo desde el selector
+      tipo_producto: '', //el usuario selecciona el tipo desde el selector
       medida_ancho: 1,
       medida_alto: 1,
       cantidad: 1,
