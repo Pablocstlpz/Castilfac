@@ -101,9 +101,9 @@
                     required
                     class="bg-slate-700 border-none text-white text-sm font-bold rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 min-w-[180px]"
                   >
-                    <option value="" disabled>{{ 'quotes.productType' | translate }}</option>
+                    <option [ngValue]="''" disabled>{{ 'quotes.productType' | translate }}</option>
                     @for (cat of categoriasLista; track cat.id) {
-                      <option [value]="cat.nombre">{{ cat.nombre }}</option>
+                      <option [ngValue]="cat.nombre">{{ cat.nombre }}</option>
                     }
                   </select>
 
