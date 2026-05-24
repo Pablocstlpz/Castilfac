@@ -246,6 +246,7 @@ export const createPresupuesto = async (req, res) => {
           {
             presupuesto_id: nuevoPresupuesto.id,
             descripcion: el.descripcion,
+            tipo_producto: el.tipo_producto || null,
             cantidad: el.cantidad,
             medida_ancho: el.medida_ancho || 1,
             medida_alto: el.medida_alto || 1,
@@ -413,6 +414,7 @@ export const updatePresupuesto = async (req, res) => {
           {
             presupuesto_id: id,
             descripcion: el.descripcion,
+            tipo_producto: el.tipo_producto || null,
             cantidad: el.cantidad,
             medida_ancho: el.medida_ancho || 1,
             medida_alto: el.medida_alto || 1,
