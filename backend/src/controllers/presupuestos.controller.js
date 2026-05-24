@@ -94,6 +94,7 @@ export const getPresupuestoById = async (req, res) => {
     const elementos = elementosRaw.map((e) => ({
       id: e.id,
       descripcion: e.descripcion,
+      tipo_producto: e.tipo_producto || '',
       cantidad: e.cantidad,
       medida_ancho: parseFloat(e.medida_ancho) || 1,
       medida_alto: parseFloat(e.medida_alto) || 1,
