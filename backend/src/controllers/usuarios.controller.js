@@ -210,10 +210,12 @@ export const updateUsuario = async (req, res) => {
     }
 
     //si es una cuenta demo no dejo modificar nada para que ningun tester
-    //la pueda romper al resto
+    //la pueda romper al resto. El "tipo" lo lee el interceptor del frontend
+    //para no redirigir a /nopermisos y dejar al usuario donde estaba
     if (DEMO_EMAILS.includes(usuarioExiste.email)) {
       return res.status(403).json({
         message: "Las cuentas DEMO estan bloqueadas y no se pueden modificar",
+        tipo: "CUENTA_DEMO",
       });
     }
 
@@ -327,10 +329,12 @@ export const deleteUsuario = async (req, res) => {
       return res.status(404).json({ message: "Usuario no encontrado" });
     }
 
-    //las cuentas demo tampoco se pueden borrar
+    //las cuentas demo tampoco se pueden borrar. El "tipo" lo lee el interceptor
+    //del frontend para no redirigir a /nopermisos y dejar al usuario donde estaba
     if (DEMO_EMAILS.includes(usuario.email)) {
       return res.status(403).json({
         message: "Las cuentas DEMO estan bloqueadas y no se pueden eliminar",
+        tipo: "CUENTA_DEMO",
       });
     }
 
@@ -395,10 +399,12 @@ export const deleteUsuarioCorreo = async (req, res) => {
       return res.status(404).json({ message: "El correo no esta registrado" });
     }
 
-    //las cuentas demo tampoco se pueden borrar
+    //las cuentas demo tampoco se pueden borrar. El "tipo" lo lee el interceptor
+    //del frontend para no redirigir a /nopermisos y dejar al usuario donde estaba
     if (DEMO_EMAILS.includes(usuario.email)) {
       return res.status(403).json({
         message: "Las cuentas DEMO estan bloqueadas y no se pueden eliminar",
+        tipo: "CUENTA_DEMO",
       });
     }
 
