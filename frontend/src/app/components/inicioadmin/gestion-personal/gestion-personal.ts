@@ -23,6 +23,14 @@ export class GestionPersonal {
   private router = inject(Router);
   private translate = inject(TranslateService);
 
+  //cuentas demo: no las dejo borrar desde el listado para que no las rompan
+  //a la gente que esta probando la app
+  private readonly DEMO_EMAILS: string[] = ['admin@demo.com', 'operario@demo.com'];
+
+  esCuentaDemo(email: string | undefined | null): boolean {
+    return !!email && this.DEMO_EMAILS.includes(email);
+  }
+
   public usuarios = signal<Usuario[]>([]);
   public busqueda = signal<string>('');
   public filtroRol = signal<string>('todos');
