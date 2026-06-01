@@ -68,6 +68,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         const tipo = error.error?.tipo;
         if (tipo === 'SUSCRIPCION_REQUERIDA') {
           router.navigate(['/stripe-pagos']);
+        } else if (tipo === 'CUENTA_DEMO') {
+          // cuentas demo bloqueadas: no redirijo, dejo que el componente
+          // muestre el snackbar/swal y el usuario siga donde estaba
         } else {
           router.navigate(['/nopermisos']);
         }
