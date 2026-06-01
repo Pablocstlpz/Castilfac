@@ -148,7 +148,7 @@
                     <mat-icon class="text-[20px]">edit</mat-icon>
                   </button>
 
-                  @if (user.rol !== 'admin') {
+                  @if (user.rol !== 'admin' && !esCuentaDemo(user.email)) {
                     <button
                       class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                       [attr.title]="'staff.deleteEmployee' | translate"

@@ -59,10 +59,9 @@ export class FormularioUsuario {
   public id!: number;
   public cargando = signal<boolean>(false);
 
-  //cuentas DEMO protegidas: no se puede cambiar email ni contraseña para que las pruebas
-  //compartidas no afecten al resto de gente que esta probando la app
+  //estas cuentas las usa la gente para probar la app, asi que no dejo
+  //que se les pueda tocar nada para que no las rompan a los demas
   private readonly DEMO_EMAILS: string[] = ['admin@demo.com', 'operario@demo.com'];
-  private emailOriginal: string = '';
   public esCuentaDemo: boolean = false;
 
   //creo el formulario del usuario con sus validaciones
@@ -121,13 +120,10 @@ export class FormularioUsuario {
             //importante: NO precargo la contraseña, asi el admin escribe una nueva si quiere cambiarla
             this.password.setValue('');
 
-            //guardo el email original para detectar si intentan modificarlo
-            //y si es la cuenta DEMO bloqueo los campos email y password
-            this.emailOriginal = response.email ?? '';
-            this.esCuentaDemo = this.DEMO_EMAILS.includes(this.emailOriginal);
+            //si es una cuenta demo deshabilito el formulario entero, asi se ve pero no se toca nada
+            this.esCuentaDemo = this.DEMO_EMAILS.includes(response.email ?? '');
             if (this.esCuentaDemo) {
-              this.email.disable();
-              this.password.disable();
+              this.userForm.disable();
             }
 
             this.cargando.set(false);
@@ -154,34 +150,29 @@ export class FormularioUsuario {
 
   //funcion que se ejecuta al pulsar guardar
   onSubmit(): void {
+    //si es una cuenta demo no guardo nada y muestro un snackbar avisando
+    //el formulario ya esta disabled pero me cubro aqui tambien por si acaso
+    if (this.esCuentaDemo) {
+      this.snackBar.open(
+        'Las cuentas DEMO estan bloqueadas y no se pueden modificar',
+        this.translate.instant('common.close'),
+        {
+          duration: 5000,
+          horizontalPosition: 'end',
+          verticalPosition: 'top',
+          panelClass: ['snack-error'],
+        },
+      );
+      return;
+    }
+
     //si el formulario es invalido marco todos los campos como tocados para que se vean los errores
     if (this.userForm.invalid) {
       this.userForm.markAllAsTouched();
       return;
     }
 
-    //necesito leer email y password con getRawValue porque para la cuenta DEMO los deshabilito
-    //y los controles deshabilitados no se incluyen en userForm.value
-    const valoresForm = this.userForm.getRawValue();
-
-    //proteccion de las cuentas DEMO: si intentan cambiar email o contraseña aviso y no guardo
-    if (this.esCuentaDemo) {
-      const emailIntento = (valoresForm.email || '').trim();
-      const passwordIntento = (valoresForm.password || '').trim();
-      if (emailIntento !== this.emailOriginal || passwordIntento.length > 0) {
-        this.snackBar.open(
-          'No se puede modificar el email ni la contraseña de las cuentas DEMO',
-          this.translate.instant('common.close'),
-          {
-            duration: 5000,
-            horizontalPosition: 'end',
-            verticalPosition: 'top',
-            panelClass: ['snack-error'],
-          },
-        );
-        return;
-      }
-    }
+    const valoresForm = this.userForm.value;
 
     //necesito el empresa_id de la sesion para asociar el usuario a la empresa correcta
     const usuarioSesion = this.authentication.obtenerUsuarioSesion();

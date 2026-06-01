@@ -17,9 +17,8 @@ import {
 } from "../utils/seguridad.js";
 import { logger } from "../utils/logger.js";
 
-//cuentas DEMO protegidas: bloqueamos cambiar email y contraseña tambien en el backend
-//para que aunque alguien se salte el guard del frontend (toolbar de Angular, cliente HTTP propio...)
-//no pueda romper las credenciales que comparten todos los testers de la demo
+//estas cuentas las comparten todos los testers, asi que tambien las bloqueo aqui
+//por si alguien se intenta saltar el guard del frontend tirando peticiones a pelo
 const DEMO_EMAILS = ["admin@demo.com", "operario@demo.com"];
 
 export const getUsuarios = async (req, res) => {
@@ -210,17 +209,12 @@ export const updateUsuario = async (req, res) => {
       return res.status(404).json({ message: "Usuario no encontrado" });
     }
 
-    //proteccion cuentas DEMO: si el usuario a editar es una cuenta demo, no se permite
-    //cambiar ni email ni contraseña (el resto de campos -nombre, rol, empresa- si)
+    //si es una cuenta demo no dejo modificar nada para que ningun tester
+    //la pueda romper al resto
     if (DEMO_EMAILS.includes(usuarioExiste.email)) {
-      const intentaCambiarEmail = email && email !== usuarioExiste.email;
-      const intentaCambiarPassword = password && password.trim().length > 0;
-      if (intentaCambiarEmail || intentaCambiarPassword) {
-        return res.status(403).json({
-          message:
-            "No se puede modificar el email ni la contraseña de las cuentas DEMO",
-        });
-      }
+      return res.status(403).json({
+        message: "Las cuentas DEMO estan bloqueadas y no se pueden modificar",
+      });
     }
 
     //no permitir que la empresa se quede sin ningún usuario con rol admin
@@ -333,6 +327,13 @@ export const deleteUsuario = async (req, res) => {
       return res.status(404).json({ message: "Usuario no encontrado" });
     }
 
+    //las cuentas demo tampoco se pueden borrar
+    if (DEMO_EMAILS.includes(usuario.email)) {
+      return res.status(403).json({
+        message: "Las cuentas DEMO estan bloqueadas y no se pueden eliminar",
+      });
+    }
+
     if (usuario.rol === "admin") {
       const otrosAdmins = await Usuario.count({
         where: {
@@ -394,6 +395,13 @@ export const deleteUsuarioCorreo = async (req, res) => {
       return res.status(404).json({ message: "El correo no esta registrado" });
     }
 
+    //las cuentas demo tampoco se pueden borrar
+    if (DEMO_EMAILS.includes(usuario.email)) {
+      return res.status(403).json({
+        message: "Las cuentas DEMO estan bloqueadas y no se pueden eliminar",
+      });
+    }
+
     if (usuario.rol === "admin") {
       const otrosAdmins = await Usuario.count({
         where: {
@@ -432,9 +440,8 @@ export const solicitarRecuperacion = async (req, res) => {
     //Validacion (email requerido + formato) la hace validarRecuperarPassword.
     const { email } = req.body;
 
-    //cuentas DEMO: no generamos token ni enviamos email, asi nadie puede restablecer
-    //su contraseña por la via de "olvide mi contraseña". Devolvemos el mismo mensaje
-    //generico para no dar pistas de que la cuenta esta protegida.
+    //si piden recuperar la contraseña de una cuenta demo no genero token ni mando email
+    //devuelvo el mismo mensaje generico para no dar pistas de que esta protegida
     if (DEMO_EMAILS.includes(email)) {
       return res.status(200).json({ message: "Si el email está registrado, recibirás un correo en breve." });
     }
