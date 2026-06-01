@@ -17,14 +17,25 @@ import { DB_DATABASE, DB_HOST, DB_PASSWORD, DB_USER } from "../config.js";
 export const sequelize = new Sequelize(DB_DATABASE, DB_USER, DB_PASSWORD, {
   host: DB_HOST,
   dialect: "mysql",
-   // Configuración del pool de conexiones (equivalente a la configuración anterior)
+  //opciones que se pasan directamente al driver mysql2.
+  //keep-alive a nivel TCP evita que routers/NAT/firewalls cierren el socket en silencio
+  //y que mariadb registre "Got timeout reading communication packets" al reutilizar
+  //una conexión muerta del pool.
+  dialectOptions: {
+    connectTimeout: 10000,
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 10000,
+  },
+  //pool de Sequelize (envuelve a mysql2). max == connectionLimit del driver y
+  //waitForConnections es el comportamiento por defecto: si todas están ocupadas,
+  //espera hasta "acquire" antes de fallar.
   pool: {
-        max: 10,              // connectionLimit: número máximo de conexiones
-        min: 0,               // mínimo de conexiones
-        acquire: 30000,       // tiempo máximo para obtener una conexión (30 segundos)
-        idle: 10000,          // tiempo máximo que una conexión puede estar inactiva
-        evict: 10000          // tiempo para verificar y eliminar conexiones inactivas
-    },
+    max: 10,
+    min: 0,
+    acquire: 30000,
+    idle: 10000,
+    evict: 10000,
+  },
   logging: false, //no muestra en consola  las consultas SQL.
 });
 

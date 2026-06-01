@@ -59,6 +59,12 @@ export class FormularioUsuario {
   public id!: number;
   public cargando = signal<boolean>(false);
 
+  //cuentas DEMO protegidas: no se puede cambiar email ni contraseña para que las pruebas
+  //compartidas no afecten al resto de gente que esta probando la app
+  private readonly DEMO_EMAILS: string[] = ['admin@demo.com', 'operario@demo.com'];
+  private emailOriginal: string = '';
+  public esCuentaDemo: boolean = false;
+
   //creo el formulario del usuario con sus validaciones
   constructor() {
     this.userForm = this.fb.group({
@@ -114,6 +120,16 @@ export class FormularioUsuario {
             });
             //importante: NO precargo la contraseña, asi el admin escribe una nueva si quiere cambiarla
             this.password.setValue('');
+
+            //guardo el email original para detectar si intentan modificarlo
+            //y si es la cuenta DEMO bloqueo los campos email y password
+            this.emailOriginal = response.email ?? '';
+            this.esCuentaDemo = this.DEMO_EMAILS.includes(this.emailOriginal);
+            if (this.esCuentaDemo) {
+              this.email.disable();
+              this.password.disable();
+            }
+
             this.cargando.set(false);
           },
           error: () => { this.cargando.set(false); },
@@ -144,6 +160,29 @@ export class FormularioUsuario {
       return;
     }
 
+    //necesito leer email y password con getRawValue porque para la cuenta DEMO los deshabilito
+    //y los controles deshabilitados no se incluyen en userForm.value
+    const valoresForm = this.userForm.getRawValue();
+
+    //proteccion de las cuentas DEMO: si intentan cambiar email o contraseña aviso y no guardo
+    if (this.esCuentaDemo) {
+      const emailIntento = (valoresForm.email || '').trim();
+      const passwordIntento = (valoresForm.password || '').trim();
+      if (emailIntento !== this.emailOriginal || passwordIntento.length > 0) {
+        this.snackBar.open(
+          'No se puede modificar el email ni la contraseña de las cuentas DEMO',
+          this.translate.instant('common.close'),
+          {
+            duration: 5000,
+            horizontalPosition: 'end',
+            verticalPosition: 'top',
+            panelClass: ['snack-error'],
+          },
+        );
+        return;
+      }
+    }
+
     //necesito el empresa_id de la sesion para asociar el usuario a la empresa correcta
     const usuarioSesion = this.authentication.obtenerUsuarioSesion();
     if (!usuarioSesion?.empresa_id) {
@@ -152,18 +191,18 @@ export class FormularioUsuario {
     }
 
     //si estoy editando y la contraseña esta vacia no la mando al backend, asi mantiene la actual
-    const passwordPlano = (this.userForm.value.password || '').trim();
+    const passwordPlano = (valoresForm.password || '').trim();
     const enviarPassword = !this.id || passwordPlano.length > 0;
 
     //construyo el objeto usuario con los datos del formulario
     const usuarioNuevo: Usuario = {
-      id: this.userForm.value.id,
-      nombre: this.userForm.value.nombre,
-      email: this.userForm.value.email,
+      id: valoresForm.id,
+      nombre: valoresForm.nombre,
+      email: valoresForm.email,
       password: enviarPassword ? passwordPlano : '',
       //empresa_id se coge de la sesion para que el usuario quede en la empresa correcta
       empresa_id: usuarioSesion.empresa_id,
-      rol: this.userForm.value.rol,
+      rol: valoresForm.rol,
       fecha_creacion: new Date(),
       fecha_actualizacion: new Date(),
       deleted_at: null,
