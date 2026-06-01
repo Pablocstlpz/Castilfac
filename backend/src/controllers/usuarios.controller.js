@@ -17,6 +17,11 @@ import {
 } from "../utils/seguridad.js";
 import { logger } from "../utils/logger.js";
 
+//cuentas DEMO protegidas: bloqueamos cambiar email y contraseña tambien en el backend
+//para que aunque alguien se salte el guard del frontend (toolbar de Angular, cliente HTTP propio...)
+//no pueda romper las credenciales que comparten todos los testers de la demo
+const DEMO_EMAILS = ["admin@demo.com", "operario@demo.com"];
+
 export const getUsuarios = async (req, res) => {
   try {
     //busco todos los usuarios
@@ -203,6 +208,19 @@ export const updateUsuario = async (req, res) => {
     //valido que el usuario exista
     if (!usuarioExiste) {
       return res.status(404).json({ message: "Usuario no encontrado" });
+    }
+
+    //proteccion cuentas DEMO: si el usuario a editar es una cuenta demo, no se permite
+    //cambiar ni email ni contraseña (el resto de campos -nombre, rol, empresa- si)
+    if (DEMO_EMAILS.includes(usuarioExiste.email)) {
+      const intentaCambiarEmail = email && email !== usuarioExiste.email;
+      const intentaCambiarPassword = password && password.trim().length > 0;
+      if (intentaCambiarEmail || intentaCambiarPassword) {
+        return res.status(403).json({
+          message:
+            "No se puede modificar el email ni la contraseña de las cuentas DEMO",
+        });
+      }
     }
 
     //no permitir que la empresa se quede sin ningún usuario con rol admin
@@ -413,6 +431,13 @@ export const solicitarRecuperacion = async (req, res) => {
   try {
     //Validacion (email requerido + formato) la hace validarRecuperarPassword.
     const { email } = req.body;
+
+    //cuentas DEMO: no generamos token ni enviamos email, asi nadie puede restablecer
+    //su contraseña por la via de "olvide mi contraseña". Devolvemos el mismo mensaje
+    //generico para no dar pistas de que la cuenta esta protegida.
+    if (DEMO_EMAILS.includes(email)) {
+      return res.status(200).json({ message: "Si el email está registrado, recibirás un correo en breve." });
+    }
 
     //busco el usuario por su email
     const usuario = await Usuario.findOne({ where: { email } });
