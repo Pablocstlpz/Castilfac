@@ -187,11 +187,11 @@
                 }
               </mat-form-field>
 
-              <mat-form-field appearance="outline" class="w-full">
+              <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
                 <mat-label>{{ 'register.password' | translate }}</mat-label>
                 <mat-icon matIconPrefix class="text-slate-400">lock</mat-icon>
                 <input type="password" matInput formControlName="password" placeholder="••••••••" />
-                <mat-hint>{{ 'register.passwordHint' | translate }}</mat-hint>
+                <mat-hint class="block pb-2">{{ 'register.passwordHint' | translate }}</mat-hint>
                 @if (password.errors?.['required'] && password.touched) {
                 <mat-error>{{ 'register.passwordRequired' | translate }}</mat-error>
                 }
