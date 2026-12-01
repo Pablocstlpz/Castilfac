@@ -45,7 +45,29 @@ Cada empresa paga su suscripción con **Stripe** (con 14 días de prueba) y sus 
 
 Entra en [castilfac.pablosrv.com](https://castilfac.pablosrv.com) con cualquiera de estas cuentas. Están protegidas: no se pueden editar, borrar ni recuperar su contraseña.
 
-<!-- CAPTURAS -->
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/admin-inicio.webp" alt="Panel de control del administrador"></td>
+    <td width="50%"><img src="docs/screenshots/presupuesto-editar.webp" alt="Editor de presupuestos con cálculo de mermas"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Panel de control del administrador</sub></td>
+    <td align="center"><sub>Presupuesto: el coste se calcula a partir de medidas, unidad y merma de cada material</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/finanzas.webp" alt="Resumen financiero"></td>
+    <td width="50%"><img src="docs/screenshots/catalogo.webp" alt="Catálogo de materiales y precios"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Finanzas: cobrado y pendiente por pedido</sub></td>
+    <td align="center"><sub>Catálogo de materiales con precio base, PVP y merma</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/operario-movil.webp" alt="Panel del operario en móvil" width="280">
+  <br><sub>Panel del operario en el móvil: hoja de fabricación en PDF y cierre del pedido</sub>
+</p>
 
 ## Funcionalidades
 
@@ -137,7 +159,13 @@ docker compose up -d --build
 - Frontend: http://localhost:8080
 - API: http://localhost:3000/api
 
-<!-- SEED -->
+Con `DB_SYNC=true` (valor de `.env.example`) la API crea las tablas al arrancar. Para cargar los datos demo (empresa, catálogo, clientes, un presupuesto y un pedido):
+
+```bash
+docker compose exec backend npm run db:init
+```
+
+Después entra con `admin@demo.com` u `operario@demo.com`. La contraseña es la de `SEED_DEMO_PASSWORD` o, si no la defines, la de por defecto de [`seed-demo.js`](backend/scripts/seed-demo.js).
 
 Stripe, Google y el envío de correos necesitan credenciales propias en `.env` (las claves de modo test de Stripe son gratuitas). Sin ellas, el resto de la aplicación funciona.
 
@@ -153,7 +181,25 @@ cd ../frontend && npm ci && npm start   # http://localhost:4200
 
 ## Tests
 
-<!-- TESTS -->
+**85 tests de integración** (Vitest + Supertest) contra un **MariaDB real**, no contra mocks de la base de datos. Cada fichero recrea el esquema y monta dos empresas con su admin y su operario para comprobar el aislamiento entre ellas:
+
+| Área | Qué se comprueba |
+|---|---|
+| Autenticación | login, tokens caducados o firmados con otra clave, `alg: none`, refresh token usado como access token |
+| Multi-tenant | un admin no puede leer, editar ni borrar clientes, presupuestos, pedidos, usuarios ni la ficha de otra empresa |
+| Escalada de privilegios | un admin no puede crear ni promocionar superadmins, ni mover usuarios a otra empresa |
+| Roles | el operario solo ve y cierra los pedidos que tiene asignados |
+| Stripe | webhook con firma ausente, falsa o válida; una empresa con la prueba caducada puede pagar |
+| Flujo completo | cliente → presupuesto → pedido → fabricado |
+
+```bash
+docker run -d --name castilfac-test-db -p 3307:3306 \
+  -e MARIADB_ROOT_PASSWORD=test -e MARIADB_DATABASE=castilfac_test \
+  -e MARIADB_USER=castilfac -e MARIADB_PASSWORD=test mariadb:10.11
+cd backend && npm ci && npm test && npm run lint
+```
+
+El CI de GitHub Actions ejecuta lint y tests del backend, la build del frontend y la de las imágenes Docker en cada push.
 
 ## Limitaciones conocidas y siguientes pasos
 

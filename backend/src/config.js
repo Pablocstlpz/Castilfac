@@ -1,4 +1,5 @@
 import {config} from 'dotenv'
+import { createHmac } from 'node:crypto'
 import { logger } from './utils/logger.js'
 
 config(); //leo las variables de entorno del .env
@@ -15,9 +16,15 @@ export const URL=process.env.URL
 export const FRONTEND_URL=process.env.FRONTEND_URL
 export const GOOGLE_CLIENT_ID=process.env.GOOGLE_CLIENT_ID
 export const SECRET_KEY=process.env.SECRET_KEY
-//la secret del refresh es obligatoria y distinta de SECRET_KEY (se comprueba en validarConfig)
-//ya no caigo a SECRET_KEY: si se filtrara una, caerian las dos
-export const REFRESH_SECRET_KEY=process.env.REFRESH_SECRET_KEY
+//el refresh token se firma con una clave distinta a la del access token, para que
+//uno no pueda usarse en lugar del otro. Si REFRESH_SECRET_KEY falta o coincide con
+//SECRET_KEY, derivo una clave distinta con HMAC en vez de tumbar el servidor
+//(validarConfig lo avisa en el log para que se configure bien)
+const refreshSecretValida =
+  process.env.REFRESH_SECRET_KEY && process.env.REFRESH_SECRET_KEY !== SECRET_KEY
+export const REFRESH_SECRET_KEY = refreshSecretValida
+  ? process.env.REFRESH_SECRET_KEY
+  : SECRET_KEY && createHmac('sha256', SECRET_KEY).update('castilfac:refresh-token').digest('hex')
 
 //cuentas demo compartidas, protegidas contra modificación/borrado/recuperación de contraseña
 //lista separada por comas en DEMO_EMAILS; si no se define uso las cuentas demo por defecto
@@ -34,7 +41,6 @@ export const esEmailDemo = (email) =>
 //variables que SIEMPRE deben estar definidas para que la app arranque
 const VARIABLES_REQUERIDAS = [
   "SECRET_KEY",
-  "REFRESH_SECRET_KEY",
   "GOOGLE_CLIENT_ID",
   "FRONTEND_URL",
   "DB_HOST",
@@ -56,12 +62,10 @@ export const validarConfig = () => {
     process.exit(1);
   }
 
-  //las dos secrets deben ser distintas para que un refresh token no valga como access token (ni al reves)
-  if (process.env.REFRESH_SECRET_KEY === process.env.SECRET_KEY) {
-    logger.error(
+  if (!refreshSecretValida) {
+    logger.warn(
       "config",
-      "REFRESH_SECRET_KEY no puede ser igual que SECRET_KEY. Define una cadena aleatoria distinta para cada una.",
+      "REFRESH_SECRET_KEY no esta definida o coincide con SECRET_KEY: se usa una clave derivada. Define una cadena aleatoria distinta para cada una.",
     );
-    process.exit(1);
   }
 };

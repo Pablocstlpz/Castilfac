@@ -20,7 +20,7 @@
                   <span
                     class="px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold rounded-full uppercase tracking-wide"
                   >
-                    {{ pedido.estado_fabricacion }}
+                    {{ claveEstado(pedido.estado_fabricacion) | translate }}
                   </span>
                   <span class="text-sm font-semibold text-slate-500"
                     >{{ 'operario.ref' | translate }} {{ pedido.numero_pedido }}</span

@@ -87,38 +87,41 @@ const CLIENTES = [
   },
 ];
 
-//elementos del presupuesto demo: cada material lleva los metros/m2/unidades netos; la merma se suma al calcular
+//elementos del presupuesto demo. Medidas en metros, como en el formulario de presupuestos.
+//tipo_producto es el nombre de una categoria (es lo que ofrece el selector del formulario)
 const ELEMENTOS = [
   {
-    descripcion: "Ventana corredera 2 hojas 150x120",
-    tipo_producto: "Ventana corredera",
-    medida_ancho: 150,
-    medida_alto: 120,
+    descripcion: "Ventana corredera 2 hojas 150x120 cm",
+    tipo_producto: "Perfiles de aluminio",
+    medida_ancho: 1.5,
+    medida_alto: 1.2,
     cantidad: 3,
     tiempo_estimado_minutos: 180,
     notas_fabricacion: "Lacado blanco RAL 9016. Vidrio climalit.",
-    materiales: [
-      { codigo: "ALU-RPT60", neto: 21.6 },
-      { codigo: "VID-CLI-44", neto: 5.4 },
-      { codigo: "HER-MAN", neto: 3 },
-    ],
+    materiales: ["ALU-RPT60", "VID-CLI-44", "HER-MAN"],
   },
   {
-    descripcion: "Puerta balconera abatible 90x210",
-    tipo_producto: "Puerta balconera",
-    medida_ancho: 90,
-    medida_alto: 210,
+    descripcion: "Puerta balconera abatible 90x210 cm",
+    tipo_producto: "Perfiles de aluminio",
+    medida_ancho: 0.9,
+    medida_alto: 2.1,
     cantidad: 1,
     tiempo_estimado_minutos: 150,
     notas_fabricacion: "Apertura hacia el interior. Vidrio laminado de seguridad.",
-    materiales: [
-      { codigo: "ALU-S40", neto: 6.0 },
-      { codigo: "VID-LAM-33", neto: 1.89 },
-      { codigo: "HER-MAN", neto: 1 },
-      { codigo: "HER-TORN", neto: 0.4 },
-    ],
+    materiales: ["ALU-S40", "VID-LAM-33", "HER-MAN", "HER-TORN"],
   },
 ];
+
+//precio/hora del taller con el que se calcula la mano de obra (mismo valor por defecto que el formulario)
+const PRECIO_HORA_TALLER = 30;
+
+//cantidad de material de una linea, con la misma formula que el formulario de presupuestos
+const cantidadMaterial = (tipoUnidad, el, merma) => {
+  const factor = 1 + merma / 100;
+  if (tipoUnidad === "metros_cuadrados") return el.medida_ancho * el.medida_alto * el.cantidad * factor;
+  if (tipoUnidad === "metros_lineales") return (el.medida_ancho * 2 + el.medida_alto * 2) * el.cantidad * factor;
+  return el.cantidad * factor;
+};
 
 //crea la empresa demo con la suscripcion siempre activa y el email ya verificado
 const asegurarEmpresa = async (t) => {
@@ -208,9 +211,9 @@ const asegurarPresupuesto = async (t, empresa, cliente, admin, catalogo) => {
 
   //calculo cantidades y costes de cada linea antes de insertar
   const lineas = ELEMENTOS.map((el) => {
-    const materiales = el.materiales.map(({ codigo, neto }) => {
+    const materiales = el.materiales.map((codigo) => {
       const { material, pvp, merma } = catalogo[codigo];
-      const cantidad = redondear(neto * (1 + merma / 100));
+      const cantidad = redondear(cantidadMaterial(material.tipo_unidad, el, merma));
       return {
         material_id: material.id,
         nombre_material_snapshot: material.nombre,
@@ -224,7 +227,8 @@ const asegurarPresupuesto = async (t, empresa, cliente, admin, catalogo) => {
   });
 
   const costeMateriales = redondear(lineas.reduce((suma, l) => suma + l.coste_linea, 0));
-  const costeManoObra = 480;
+  const minutos = ELEMENTOS.reduce((suma, el) => suma + el.tiempo_estimado_minutos * el.cantidad, 0);
+  const costeManoObra = redondear((minutos / 60) * PRECIO_HORA_TALLER);
   const otrosCostes = 60;
   const porcentajeBeneficio = 20;
   const descuento = cliente.descuento_fijo ? Number(cliente.descuento_fijo) : 0;

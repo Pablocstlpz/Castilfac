@@ -63,3 +63,21 @@ describe("cuenta demo", () => {
     expect(enBD.reset_token).not.toBe(tokenPlano);
   });
 });
+
+describe("script demo:reset-passwords", () => {
+  it("restablece la contraseña de las cuentas demo y no toca las demas", async () => {
+    const { spawnSync } = await import("node:child_process");
+    const otro = await Usuario.findByPk(A.admin.id);
+    const hashOtroAntes = otro.password;
+
+    const r = spawnSync(process.execPath, ["scripts/reset-demo-passwords.js"], {
+      env: { ...process.env, SEED_DEMO_PASSWORD: "Reset1234!" },
+      encoding: "utf8",
+    });
+    expect(r.status).toBe(0);
+
+    const login = await api().post("/api/usuarios/login").send({ correo: "operario@demo.com", contraseña: "Reset1234!" });
+    expect(login.status).toBe(200);
+    expect((await Usuario.findByPk(A.admin.id)).password).toBe(hashOtroAntes);
+  });
+});

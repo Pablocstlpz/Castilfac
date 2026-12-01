@@ -7,6 +7,7 @@ import { Usuario } from '../../../interfaces/usuario';
 import { MatIcon } from '@angular/material/icon';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { claveEstadoFabricacion } from '../../../shared/estado-pedido';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SpinnerCargaDatos } from '../../partes-html/spinner-carga-datos/spinner-carga-datos';
 
@@ -17,6 +18,9 @@ import { SpinnerCargaDatos } from '../../partes-html/spinner-carga-datos/spinner
   styleUrl: './historial-completo-operario.css',
 })
 export class HistorialCompletoOperario {
+  // clave i18n del estado de fabricacion para la plantilla
+  protected readonly claveEstado = claveEstadoFabricacion;
+
   private authentication = inject(Authentication);
   private router = inject(Router);
   //usuario operario en sesion, lo cargo en ngOnInit con null-check para que no rompa si se borra la sesion en otra pestaña

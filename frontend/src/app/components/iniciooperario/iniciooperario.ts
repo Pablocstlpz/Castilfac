@@ -10,6 +10,7 @@ import { PdfService } from '../../services/pdf';
 import { Pedido } from '../../interfaces/pedido';
 import { Signal } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { claveEstadoFabricacion } from '../../shared/estado-pedido';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SpinnerCargaDatos } from '../partes-html/spinner-carga-datos/spinner-carga-datos';
 
@@ -20,6 +21,9 @@ import { SpinnerCargaDatos } from '../partes-html/spinner-carga-datos/spinner-ca
   styleUrl: './iniciooperario.css',
 })
 export class Iniciooperario {
+  // clave i18n del estado de fabricacion para la plantilla
+  protected readonly claveEstado = claveEstadoFabricacion;
+
   private authentication = inject(Authentication);
   private router = inject(Router);
   //usuario operario en sesion, lo cargo en ngOnInit con null-check para que no rompa si se borra la sesion en otra pestaña
