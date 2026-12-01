@@ -26,6 +26,7 @@ import {
 } from '../../../../shared/regex';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SpinnerCargaDatos } from '../../../partes-html/spinner-carga-datos/spinner-carga-datos';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-formulario-usuario',
@@ -59,9 +60,8 @@ export class FormularioUsuario {
   public id!: number;
   public cargando = signal<boolean>(false);
 
-  //estas cuentas las usa la gente para probar la app, asi que no dejo
-  //que se les pueda tocar nada para que no las rompan a los demas
-  private readonly DEMO_EMAILS: string[] = ['admin@demo.com', 'operario@demo.com'];
+  //cuentas demo (ver environment): se muestran en solo lectura
+  private readonly demoEmails = environment.demoEmails.map((e) => e.toLowerCase());
   public esCuentaDemo: boolean = false;
 
   //creo el formulario del usuario con sus validaciones
@@ -121,7 +121,7 @@ export class FormularioUsuario {
             this.password.setValue('');
 
             //si es una cuenta demo deshabilito el formulario entero, asi se ve pero no se toca nada
-            this.esCuentaDemo = this.DEMO_EMAILS.includes(response.email ?? '');
+            this.esCuentaDemo = this.demoEmails.includes((response.email ?? '').toLowerCase());
             if (this.esCuentaDemo) {
               this.userForm.disable();
             }

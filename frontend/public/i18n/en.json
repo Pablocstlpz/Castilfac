@@ -26,7 +26,6 @@
     "about": "About us",
     "pricing": "Plans & Pricing",
     "features": "Features",
-    "team": "Team",
     "contact": "Contact",
     "plans": "Plans",
     "login": "Log in",
@@ -38,7 +37,8 @@
   "footer": {
     "logoAlt": "Castilfac logo",
     "tagline": "Management and invoicing software designed as a 2nd-year DAW project.",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "builtBy": "Built by Pablo M. Del Castillo López"
   },
   "welcome": {
     "badgeNew": "New",
@@ -313,16 +313,12 @@
     "great": "Great"
   },
   "contact": {
-    "title": "Contact us",
-    "subtitle": "Have a question about Castilfac, want a personalised demo or need to report an issue? We are here to help.",
-    "divider": "Or use our form",
-    "emailLabel": "Your email address",
-    "emailPlaceholder": "workshop@example.com",
-    "subjectLabel": "Subject",
-    "subjectPlaceholder": "How can we help you?",
-    "messageLabel": "Message",
-    "messagePlaceholder": "Tell us the details of your enquiry...",
-    "submit": "Send message"
+    "title": "Contact",
+    "subtitle": "Castilfac is a demo project (final project of the Higher Vocational Degree in Web Application Development, DAW, 2026) with no commercial activity. To get in touch with its author, Pablo M. Del Castillo López, Full Stack Developer at Indra Group, please use his portfolio.",
+    "portfolioButton": "Go to portfolio",
+    "otherLinks": "You can also find me on",
+    "linkedin": "LinkedIn",
+    "github": "GitHub"
   },
   "pricing": {
     "title": "One plan, full power",
@@ -385,7 +381,7 @@
     "techTitle": "Modern Technology",
     "techDesc": "Built with cutting-edge tools: Angular 21 for the frontend, Node.js for the backend and Tailwind CSS for a fully responsive design.",
     "ctaTitle": "Interested in trying it?",
-    "ctaDesc": "Check out the plans or write to us: handmade by a DAW student, open to suggestions.",
+    "ctaDesc": "Check out the plans or visit the contact page: a final degree project (DAW), open to suggestions.",
     "ctaButton": "View plans and pricing"
   },
   "company": {
@@ -395,7 +391,7 @@
     "missionP1": "CastilFac was created with a clear goal: digitise and optimise the workflow of aluminium and glass professionals. Historically, creating quotes and material breakdowns has been a manual, slow process prone to calculation errors that cost workshops money.",
     "missionP2": "This SaaS platform centralises clients, pricing and complex mathematical calculations in a clean, intuitive interface, letting workshops focus on what they do best: manufacturing and installing.",
     "originTitle": "Project Origin",
-    "originP1": "This software was fully developed as a Final Degree Project (TFG) for the Higher Cycle in Multiplatform Application Development (2DAM).",
+    "originP1": "This software was fully developed as the Final Degree Project (TFG) of the Higher Vocational Degree in Web Application Development (DAW), 2026.",
     "schoolName": "IES Trassierra",
     "schoolLocation": "Córdoba, Andalusia",
     "archTitle": "Architecture & Technologies",
@@ -414,16 +410,6 @@
     "techMysql": "Relational MySQL",
     "techSoftDelete": "Soft Delete (Security)",
     "techBcrypt": "bcrypt encryption"
-  },
-  "team": {
-    "title": "The team behind CastilFac",
-    "subtitle": "Built with passion to revolutionise aluminium and glazing workshop management.",
-    "photoAlt": "Photo of Pablo Manuel Del Castillo López",
-    "name": "Pablo M. Del Castillo",
-    "role": "Founder & Full-Stack Developer",
-    "bio": "I am 20 years old and a 2DAM student at IES Trassierra (Córdoba). I created CastilFac as my final project to make daily life easier for metal industry professionals with intuitive, fast and secure software.",
-    "linkedinTitle": "LinkedIn profile",
-    "githubTitle": "GitHub repository"
   },
   "legal": {
     "privacy": {
@@ -466,7 +452,8 @@
       "s6Contact": "To exercise these rights, write to us at privacidad@castilfac.com.",
       "footerNote": "Privacy questions? Write to privacidad@castilfac.com",
       "acceptButton": "Accept and go back",
-      "copyright": "© 2026 CastilFac. All rights reserved."
+      "copyright": "© 2026 CastilFac. All rights reserved.",
+      "demoNotice": "Notice: CastilFac is a demonstration project developed as a final degree project, with no real commercial activity. The contact details and information on this page are illustrative."
     },
     "terms": {
       "pageTitle": "Terms and Conditions - CastilFac",
@@ -492,7 +479,8 @@
       "s7Title": "7. Service Cancellation",
       "s7Text": "The client may request account cancellation at any time. Upon cancellation, CastilFac will offer the possibility to export client data before permanent deletion from servers, guaranteeing the right to be forgotten.",
       "footerNote": "Legal questions? Contact us at legal@castilfac.com",
-      "acceptButton": "Understood, back to registration"
+      "acceptButton": "Understood, back to registration",
+      "demoNotice": "Notice: CastilFac is a demonstration project developed as a final degree project, with no real commercial activity. The contact details and information on this page are illustrative."
     }
   },
   "clients": {

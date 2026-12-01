@@ -1,0 +1,175 @@
+<div align="center">
+
+<img src="frontend/public/img/Logo-castilfac.png" alt="Castilfac" width="120">
+
+# Castilfac
+
+**SaaS multi-empresa de presupuestos, pedidos y fabricación para talleres de carpintería metálica, aluminio y cristal.**
+
+[![CI](https://github.com/Pablocstlpz/Castilfac/actions/workflows/ci.yml/badge.svg)](https://github.com/Pablocstlpz/Castilfac/actions/workflows/ci.yml)
+![Angular](https://img.shields.io/badge/Angular_21-DD0031?logo=angular&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js_22-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white)
+![MariaDB](https://img.shields.io/badge/MariaDB-003545?logo=mariadb&logoColor=white)
+![Stripe](https://img.shields.io/badge/Stripe-635BFF?logo=stripe&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+[**Demo en vivo**](https://castilfac.vercel.app) · [Arquitectura](#arquitectura) · [Arrancar en local](#arrancar-en-local) · [Autor](#autor)
+
+</div>
+
+---
+
+> Proyecto Final del Grado Superior en Desarrollo de Aplicaciones Web (DAW, 2026). Es una aplicación de demostración: no hay actividad comercial real detrás.
+
+## El problema
+
+En un taller familiar de carpintería metálica, un presupuesto pasaba de la oficina al taller en papel y por teléfono: precios de material desactualizados, cálculos de merma a mano y operarios cortando sin saber qué pedido era prioritario.
+
+Castilfac digitaliza ese flujo de punta a punta:
+
+1. **La oficina** da de alta clientes, mantiene el catálogo de materiales con su precio y su porcentaje de merma, y monta presupuestos por elementos (ventanas, puertas, mamparas…). El coste se calcula solo a partir de las medidas.
+2. **El presupuesto aceptado** se convierte en pedido y se asigna a un operario.
+3. **El operario**, desde su panel (pensado para móvil), ve sus pedidos pendientes y descarga la **hoja de fabricación en PDF** con el despiece y las cantidades de material, y marca el pedido como fabricado.
+4. **El administrador** sigue cobros y márgenes en el panel de finanzas.
+
+Cada empresa paga su suscripción con **Stripe** (con 14 días de prueba) y sus datos están aislados del resto de empresas de la plataforma.
+
+## Demo
+
+| Rol | Email | Contraseña |
+|---|---|---|
+| Administrador | `admin@demo.com` | `<!-- TODO -->` |
+| Operario | `operario@demo.com` | `<!-- TODO -->` |
+
+Las cuentas demo están protegidas: no se pueden editar, borrar ni recuperar su contraseña.
+
+<!-- CAPTURAS -->
+
+## Funcionalidades
+
+- **Multi-tenant**: una sola base de datos da servicio a varias empresas, aisladas por `empresa_id` en cada consulta.
+- **Tres roles**: `superadmin` (plataforma), `admin` (empresa) y `operario` (taller), con autorización en el backend y *guards* en el frontend.
+- **Presupuestos** con elementos y materiales, cálculo automático por metro lineal, metro cuadrado o unidad, mermas, márgenes, descuentos, y precios congelados en el momento de presupuestar.
+- **Catálogo y precios** por empresa con **historial de cambios** de precio base y PVP.
+- **Pedidos** con asignación a operario, estado de fabricación, pagos e historial.
+- **Hoja de fabricación en PDF** generada en el navegador (jsPDF).
+- **Suscripciones con Stripe Checkout** y webhook firmado, más un periodo de prueba.
+- **Autenticación** con email y contraseña o con **Google**, verificación de email y recuperación de contraseña por correo.
+- **Internacionalización** español/inglés (ngx-translate) y diseño *responsive* con modo oscuro.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    subgraph Cliente
+        SPA["Angular 21 SPA<br/>Material + Tailwind<br/>ngx-translate"]
+    end
+    subgraph API["API REST · Express 5"]
+        MW["helmet · CORS · rate limit<br/>JWT · rol · suscripción"]
+        CTRL["Controladores<br/>+ checks multi-tenant"]
+        ORM["Sequelize 6"]
+        MW --> CTRL --> ORM
+    end
+    DB[("MariaDB")]
+    STRIPE["Stripe"]
+    GOOGLE["Google OAuth"]
+    SMTP["SMTP"]
+
+    SPA -- "HTTPS + Bearer JWT" --> MW
+    ORM --> DB
+    CTRL -- "Checkout" --> STRIPE
+    STRIPE -- "Webhook firmado" --> MW
+    CTRL -- "verifica idToken" --> GOOGLE
+    CTRL -- "verificación / reset" --> SMTP
+```
+
+| Capa | Tecnología |
+|---|---|
+| Frontend | Angular 21 (standalone components, signals, lazy routes), Angular Material, Tailwind CSS 4, ngx-translate, jsPDF, SweetAlert2 |
+| Backend | Node.js 22, Express 5, Sequelize 6, express-validator, helmet, express-rate-limit, bcrypt, jsonwebtoken |
+| Datos | MariaDB 10.11 |
+| Integraciones | Stripe (Checkout + webhooks), Google Identity, Nodemailer |
+| Infraestructura | Docker y docker compose, nginx (SPA), Vercel (frontend de la demo), servidor propio con despliegue automático desde GitHub |
+
+### Decisiones técnicas
+
+- **Aislamiento multi-tenant en el backend, nunca en el cliente.** El `empresa_id` sale siempre del JWT, nunca del cuerpo de la petición. Los helpers de [`utils/tenant.js`](backend/src/utils/tenant.js) comprueban la pertenencia de cada recurso. Si el recurso es de otra empresa se responde **404** y no 403, para no revelar que el id existe.
+- **JWT de vida corta + refresh token.** El access token dura 15 minutos y el refresh token 7 días, firmados con secretos distintos. El interceptor de Angular renueva la sesión de forma transparente.
+- **Ningún secreto en claro en la base de datos.** Las contraseñas se guardan con bcrypt (coste 12). Los tokens de verificación y de recuperación se guardan como hash SHA-256: el valor en claro solo viaja por email, caduca y es de un solo uso.
+- **El estado de la suscripción solo lo cambia Stripe.** El cliente no puede enviar `suscripcion_activa`. Solo el webhook, con la firma verificada sobre el *raw body*, activa una suscripción.
+- **Logger con redacción.** [`utils/logger.js`](backend/src/utils/logger.js) elimina contraseñas, hashes y tokens antes de escribir en consola.
+- **Precios congelados.** Un presupuesto guarda el precio de cada material en el momento de crearlo, así que un cambio posterior del catálogo no altera presupuestos ya enviados.
+
+## Estructura del repositorio
+
+```
+.
+├── backend/                 API REST (Express + Sequelize)
+│   ├── src/
+│   │   ├── routes/          definición de endpoints y middlewares por ruta
+│   │   ├── controllers/     lógica de negocio
+│   │   ├── models/          modelos Sequelize y asociaciones
+│   │   ├── middlewares/     auth (JWT/rol), suscripción, rate limit
+│   │   ├── validators/      express-validator
+│   │   └── utils/           multi-tenant, seguridad, logger, regex
+│   ├── scripts/             inicialización de la base de datos y datos demo
+│   └── tests/               tests de integración (Vitest + Supertest)
+├── frontend/                SPA Angular (ver frontend/README.md)
+├── docker-compose.yml       MariaDB + API + frontend
+└── .env.example             plantilla de configuración
+```
+
+## Arrancar en local
+
+### Con Docker (recomendado)
+
+Requisitos: Docker con docker compose.
+
+```bash
+git clone https://github.com/Pablocstlpz/Castilfac.git
+cd Castilfac
+cp .env.example .env
+docker compose up -d --build
+```
+
+- Frontend: http://localhost:8080
+- API: http://localhost:3000/api
+
+<!-- SEED -->
+
+Stripe, Google y el envío de correos necesitan credenciales propias en `.env` (las claves de modo test de Stripe son gratuitas). Sin ellas, el resto de la aplicación funciona.
+
+### Sin Docker
+
+Requisitos: Node.js 22 y una instancia de MariaDB.
+
+```bash
+cp .env.example backend/.env      # ajusta DB_HOST, DB_USER, DB_PASSWORD...
+cd backend && npm ci && npm run db:init && npm run dev
+cd ../frontend && npm ci && npm start   # http://localhost:4200
+```
+
+## Tests
+
+<!-- TESTS -->
+
+## Limitaciones conocidas y siguientes pasos
+
+Lo que haría a continuación, por orden de prioridad:
+
+- **Ciclo de vida completo de la suscripción.** Ahora solo se procesa `checkout.session.completed`. Faltan `customer.subscription.deleted` e `invoice.payment_failed` para desactivar una suscripción cancelada o impagada.
+- **Revocación de sesiones.** El refresh token es *stateless*. Un `token_version` por usuario permitiría invalidar sesiones al cambiar la contraseña.
+- **Migraciones versionadas** (Umzug o sequelize-cli) en lugar de `sequelize.sync()` para evolucionar el esquema en producción.
+- Ampliar los tests al frontend (componentes y guards) y añadir tests end-to-end con Playwright.
+
+## Autor
+
+**Pablo M. Del Castillo López**, Full Stack Developer (Automatización e IA) en Indra Group.
+
+[Portfolio](https://portfolio.pablosrv.com) · [LinkedIn](https://www.linkedin.com/in/pablo-m-del-castillo-l%C3%B3pez-5145aa3b8) · [GitHub](https://github.com/Pablocstlpz)
+
+## Licencia
+
+[MIT](LICENSE)

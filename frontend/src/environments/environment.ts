@@ -1,12 +1,13 @@
-// Environment de PRODUCCION.
-// Si necesitas valores distintos en desarrollo, usa environment.development.ts
-// y configura angular.json -> fileReplacements para sustituir este fichero en
-// builds dev.
+// Entorno de produccion (build por defecto).
+// `npm start` usa environment.development.ts y el build `docker` usa
+// environment.docker.ts (ver fileReplacements en angular.json).
+// El Client ID de Google OAuth es publico por diseno: no es un secreto.
 
 export const environment = {
   production: true,
   apiUrl: 'https://apicastilfac.pablosrv.com/api',
-  // GOOGLE_CLIENT_ID antes estaba hardcodeado en login.ts. Aqui es donde toca.
+  // Cuentas de demostracion: no se pueden editar ni borrar desde la gestion de personal
+  demoEmails: ['admin@demo.com', 'operario@demo.com'],
   googleClientId:
     '795752472198-tk2903qvde156d5d8njdevnc3s3q434p.apps.googleusercontent.com',
 };

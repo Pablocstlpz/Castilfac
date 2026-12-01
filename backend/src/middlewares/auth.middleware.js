@@ -14,7 +14,7 @@ export const generarAccessToken = (payload) => {
     return jwt.sign(
         payload,
         SECRET_KEY,
-        { expiresIn: ACCESS_TOKEN_EXPIRY }
+        { expiresIn: ACCESS_TOKEN_EXPIRY, algorithm: 'HS256' }
     );
 };
 
@@ -24,7 +24,7 @@ export const generarRefreshToken = (payload) => {
     return jwt.sign(
         payload,
         REFRESH_SECRET_KEY,
-        { expiresIn: REFRESH_TOKEN_EXPIRY }
+        { expiresIn: REFRESH_TOKEN_EXPIRY, algorithm: 'HS256' }
     );
 };
 
@@ -45,7 +45,7 @@ export const autenticarToken = (req, res, next) => {
     return res.status(401).json({ message: "Token mal formado" });
   }
 
-  jwt.verify(token, SECRET_KEY, (err, usuario) => {
+  jwt.verify(token, SECRET_KEY, { algorithms: ['HS256'] }, (err, usuario) => {
     if (err) {
       //token caducado o invalido -> 401 para que el frontend pida refresh o cierre sesion
       return res.status(401).json({ message: "Token invalido o expirado" });
@@ -61,7 +61,7 @@ export const autenticarToken = (req, res, next) => {
 export const verificarRefreshToken = (token) => {
     try {
         //verifico la firma usando la secret del refresh, devuelvo el payload
-        const payload = jwt.verify(token, REFRESH_SECRET_KEY);
+        const payload = jwt.verify(token, REFRESH_SECRET_KEY, { algorithms: ['HS256'] });
         return payload;
     } catch (error) {
         throw new Error('Refresh token inválido o expirado');

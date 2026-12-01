@@ -23,12 +23,11 @@
   "main": "src/app.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon ./src/app.js",
     "start": "node ./src/app.js"
   },
   "keywords": [],
-  "author": "Castilfac",
-  "license": "ISC",
+  "author": "Pablo M. Del Castillo López",
+  "license": "MIT",
   "description": "API REST del SaaS Castilfac (Express + Sequelize)"
 }

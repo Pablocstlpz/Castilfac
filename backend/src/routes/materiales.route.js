@@ -10,7 +10,7 @@ import {
   actualizarMaterial,
   eliminarMaterial,
 } from "../controllers/materiales.controller.js";
-import { autenticarToken } from "../middlewares/auth.middleware.js";
+import { autenticarToken, autorizarRol } from "../middlewares/auth.middleware.js";
 import { checkSuscripcion } from "../middlewares/checkSuscripcion.middleware.js";
 import {
   validarCrearMaterial,
@@ -46,21 +46,25 @@ router.get(
 );
 router.post(
   "/materiales/empresa/:empresa_id",
+  autorizarRol(["admin", "superadmin"]),
   validarCrearMaterial,
   crearMaterial,
 );
 router.put(
   "/materiales/empresa/:empresa_id/:id",
+  autorizarRol(["admin", "superadmin"]),
   validarActualizarMaterial,
   actualizarMaterial,
 );
 router.delete(
   "/materiales/empresa/:empresa_id/:id",
+  autorizarRol(["admin", "superadmin"]),
   validarIdParam,
   eliminarMaterial,
 );
 router.patch(
   "/materiales/empresa/:empresa_id/:id/activo",
+  autorizarRol(["admin", "superadmin"]),
   validarIdParam,
   toggleActivoMaterial,
 );

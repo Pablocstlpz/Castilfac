@@ -33,7 +33,6 @@ export const Material = sequelize.define(
     },
     tipo_unidad: {
       //alineado con el ENUM real de la BD (solo 4 valores)
-      //antes tenia "litros" tambien y se rompia el insert porque MariaDB no lo aceptaba
       type: DataTypes.ENUM(
         "metros_lineales",
         "metros_cuadrados",

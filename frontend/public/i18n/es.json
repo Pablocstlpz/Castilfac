@@ -26,7 +26,6 @@
     "about": "Sobre nosotros",
     "pricing": "Planes y Precios",
     "features": "Características",
-    "team": "Equipo",
     "contact": "Contacto",
     "plans": "Planes",
     "login": "Iniciar sesión",
@@ -38,7 +37,8 @@
   "footer": {
     "logoAlt": "Logo de Castilfac",
     "tagline": "Software de gestión y facturación diseñado como Proyecto de 2º de DAW.",
-    "rights": "Todos los derechos reservados."
+    "rights": "Todos los derechos reservados.",
+    "builtBy": "Desarrollado por Pablo M. Del Castillo López"
   },
   "welcome": {
     "badgeNew": "Nuevo",
@@ -138,16 +138,12 @@
     "updatePricesDesc": "Modificar precios de los materiales"
   },
   "contact": {
-    "title": "Contacta con nosotros",
-    "subtitle": "¿Tienes alguna duda sobre Castilfac, quieres solicitar una demo personalizada o necesitas reportar un problema? Estamos aquí para ayudarte.",
-    "divider": "O usa nuestro formulario",
-    "emailLabel": "Tu correo electrónico",
-    "emailPlaceholder": "taller@ejemplo.com",
-    "subjectLabel": "Asunto",
-    "subjectPlaceholder": "¿En qué podemos ayudarte?",
-    "messageLabel": "Mensaje",
-    "messagePlaceholder": "Explícanos los detalles de tu consulta...",
-    "submit": "Enviar mensaje"
+    "title": "Contacto",
+    "subtitle": "Castilfac es un proyecto de demostración (TFG de Grado Superior DAW, 2026) y no tiene actividad comercial. Si quieres hablar con su autor, Pablo M. Del Castillo López, Full Stack Developer en Indra Group, puedes hacerlo a través de su portfolio.",
+    "portfolioButton": "Ir al portfolio",
+    "otherLinks": "También puedes encontrarme en",
+    "linkedin": "LinkedIn",
+    "github": "GitHub"
   },
   "pricing": {
     "title": "Un único plan, todo el potencial",
@@ -210,7 +206,7 @@
     "techTitle": "Tecnología Moderna",
     "techDesc": "Desarrollado con las herramientas más punteras: Angular 21 para el frontend, Node.js para el backend y Tailwind CSS para un diseño 100% responsivo.",
     "ctaTitle": "¿Te interesa probarlo?",
-    "ctaDesc": "Echa un vistazo a los planes o escríbenos: hecho a mano por un alumno de DAW, abierto a sugerencias.",
+    "ctaDesc": "Echa un vistazo a los planes o visita la página de contacto: proyecto de fin de grado (DAW), abierto a sugerencias.",
     "ctaButton": "Ver planes y precios"
   },
   "company": {
@@ -220,7 +216,7 @@
     "missionP1": "CastilFac nace con un objetivo claro: digitalizar y optimizar el flujo de trabajo de los profesionales del aluminio y el cristal. Históricamente, la creación de presupuestos y el despiece de materiales ha sido un proceso manual, lento y propenso a errores de cálculo que cuestan dinero a los talleres.",
     "missionP2": "Esta plataforma SaaS centraliza clientes, tarifas y cálculos matemáticos complejos en una interfaz limpia e intuitiva, permitiendo a los talleres centrarse en lo que mejor saben hacer: fabricar e instalar.",
     "originTitle": "El Origen del Proyecto",
-    "originP1": "Este software ha sido desarrollado íntegramente como Proyecto de Fin de Grado (TFG) para el Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Multiplataforma (2DAM).",
+    "originP1": "Este software ha sido desarrollado íntegramente como Proyecto de Fin de Grado (TFG) del Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Web (DAW), 2026.",
     "schoolName": "IES Trassierra",
     "schoolLocation": "Córdoba, Andalucía",
     "archTitle": "Arquitectura y Tecnologías",
@@ -239,16 +235,6 @@
     "techMysql": "MySQL Relacional",
     "techSoftDelete": "Borrado Lógico (Seguridad)",
     "techBcrypt": "Encriptación bcrypt"
-  },
-  "team": {
-    "title": "El equipo detrás de CastilFac",
-    "subtitle": "Desarrollado con pasión para revolucionar la gestión de los talleres de aluminio y cristalería.",
-    "photoAlt": "Foto de Pablo Manuel Del Castillo López",
-    "name": "Pablo M. Del Castillo",
-    "role": "Fundador y Desarrollador Full-Stack",
-    "bio": "Tengo 20 años y soy estudiante de 2DAM en el IES Trassierra (Córdoba). He creado CastilFac como mi proyecto final con el objetivo de facilitar el día a día de los profesionales del sector metálico mediante un software intuitivo, rápido y seguro.",
-    "linkedinTitle": "Perfil de LinkedIn",
-    "githubTitle": "Repositorio de GitHub"
   },
   "legal": {
     "privacy": {
@@ -291,7 +277,8 @@
       "s6Contact": "Para ejercer estos derechos, puedes escribirnos a privacidad@castilfac.com.",
       "footerNote": "¿Dudas sobre privacidad? Escríbenos a privacidad@castilfac.com",
       "acceptButton": "Aceptar y volver",
-      "copyright": "© 2026 CastilFac. Todos los derechos reservados."
+      "copyright": "© 2026 CastilFac. Todos los derechos reservados.",
+      "demoNotice": "Aviso: CastilFac es un proyecto de demostración desarrollado como TFG, sin actividad comercial real. Los datos de contacto y la información de esta página son ilustrativos."
     },
     "terms": {
       "pageTitle": "Términos y Condiciones - CastilFac",
@@ -317,7 +304,8 @@
       "s7Title": "7. Cancelación del Servicio",
       "s7Text": "El cliente puede solicitar la cancelación de su cuenta en cualquier momento. A la cancelación del servicio, CastilFac ofrecerá la posibilidad de exportar los datos del cliente antes de proceder a su eliminación definitiva de los servidores, garantizando el derecho al olvido.",
       "footerNote": "¿Tienes dudas legales? Contáctanos en legal@castilfac.com",
-      "acceptButton": "Entendido, volver al registro"
+      "acceptButton": "Entendido, volver al registro",
+      "demoNotice": "Aviso: CastilFac es un proyecto de demostración desarrollado como TFG, sin actividad comercial real. Los datos de contacto y la información de esta página son ilustrativos."
     }
   },
   "register": {

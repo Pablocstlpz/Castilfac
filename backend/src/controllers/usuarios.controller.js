@@ -8,7 +8,7 @@ import { Op } from "sequelize";
 import { Empresa } from "../models/empresa.model.js";
 import { randomBytes } from "crypto";
 import { enviarEmailRecuperacion } from "../mailer.js";
-import { FRONTEND_URL } from "../config.js";
+import { FRONTEND_URL, esEmailDemo } from "../config.js";
 import { emitirTokens } from "./auth.controller.js";
 import {
   hashPassword,
@@ -16,15 +16,27 @@ import {
   generarTokenReset,
 } from "../utils/seguridad.js";
 import { logger } from "../utils/logger.js";
+import {
+  assertEmpresaIdParam,
+  assertOwnsRecurso,
+  empresaIdEfectivo,
+  esSuperadmin,
+} from "../utils/tenant.js";
+import { REGEX_PASSWORD_FUERTE } from "../utils/regex.js";
+
+//mensaje comun para cuando la password no cumple la politica de seguridad
+const MENSAJE_PASSWORD_FUERTE =
+  "La contraseña debe tener al menos 8 caracteres, una mayúscula, números y un carácter especial";
 
 //estas cuentas las comparten todos los testers, asi que tambien las bloqueo aqui
 //por si alguien se intenta saltar el guard del frontend tirando peticiones a pelo
-const DEMO_EMAILS = ["admin@demo.com", "operario@demo.com"];
+//la lista de cuentas demo se configura en config.js (variable DEMO_EMAILS)
 
 export const getUsuarios = async (req, res) => {
   try {
-    //busco todos los usuarios
-    const usuarios = await Usuario.findAll();
+    //solo el superadmin ve todos los usuarios; el resto solo los de su empresa
+    const where = esSuperadmin(req) ? {} : { empresa_id: req.user.empresa_id };
+    const usuarios = await Usuario.findAll({ where });
 
     //valido que haya usuarios, si no hay, lo digo
     if (usuarios.length === 0) {
@@ -58,6 +70,10 @@ export const getUsuario = async (req, res) => {
     if (!usuario) {
       return res.status(404).json({ message: "Usuario no existe" });
     }
+
+    //el usuario debe pertenecer a mi empresa (404 si es de otra para no filtrar existencia)
+    if (!assertOwnsRecurso(req, res, usuario)) return;
+
     //si se encuentra el usuario, lo devuelvo
     res.status(200).json(usuario);
   } catch (error) {
@@ -72,6 +88,9 @@ export const getUsuarioPorEmpresa = async (req, res) => {
   try {
     //recojo el id de la empresa que se pasa por la URL (SE QUE SE LLAMA ASI PORQUE LO DEFINO EN LA RUTA DE BACKEND)
     const { empresa_id } = req.params;
+
+    //el empresa_id de la URL debe coincidir con el del JWT (salvo superadmin)
+    if (!assertEmpresaIdParam(req, res, "empresa_id")) return;
 
     //valido que el id de la empresa sea requerido
     if (!empresa_id) {
@@ -108,7 +127,22 @@ export const createUsuario = async (req, res) => {
   try {
     //Validaciones de formato (todos requeridos, email valido, password >= 8, rol del enum)
     //las hace validarCrearUsuario antes del controller. Aqui: solo reglas de negocio.
-    const { empresa_id, nombre, email, password, rol } = req.body;
+    const { nombre, email, password, rol } = req.body;
+
+    //solo el superadmin puede crear superadmins
+    if (rol === "superadmin" && !esSuperadmin(req)) {
+      return res
+        .status(403)
+        .json({ message: "No tienes permiso para asignar el rol superadmin" });
+    }
+
+    //el empresa_id se fuerza al del JWT (solo el superadmin puede elegir otra empresa)
+    const empresa_id = empresaIdEfectivo(req);
+
+    //la password debe cumplir la politica de password fuerte
+    if (!REGEX_PASSWORD_FUERTE.test(String(password ?? ""))) {
+      return res.status(400).json({ message: MENSAJE_PASSWORD_FUERTE });
+    }
 
     //busco la empresa por el id
     const empresa = await Empresa.findByPk(empresa_id);
@@ -165,7 +199,32 @@ export const updateUsuario = async (req, res) => {
     //Validaciones de formato las hace validarActualizarUsuario antes del controller.
     //Aqui: solo reglas de negocio (unicidad de email, ultimo admin, password fuerte).
     const { id } = req.params;
-    const { empresa_id, nombre, email, password, rol } = req.body;
+    const { nombre, email, password, rol } = req.body;
+
+    //busco el usuario por el id para ver si existe
+    const usuarioExiste = await Usuario.findByPk(id);
+
+    //valido que el usuario exista y sea de mi empresa (404 si es de otra)
+    if (!usuarioExiste) {
+      return res.status(404).json({ message: "Usuario no encontrado" });
+    }
+    if (!assertOwnsRecurso(req, res, usuarioExiste)) return;
+
+    //solo el superadmin puede tocar a un superadmin o asignar ese rol
+    if (
+      !esSuperadmin(req) &&
+      (rol === "superadmin" || usuarioExiste.rol === "superadmin")
+    ) {
+      return res
+        .status(403)
+        .json({ message: "No tienes permiso para asignar el rol superadmin" });
+    }
+
+    //el empresa_id destino: solo el superadmin puede mover usuarios entre empresas;
+    //para el resto se ignora el body y se mantiene la empresa actual del usuario
+    const empresa_id = esSuperadmin(req)
+      ? req.body.empresa_id
+      : usuarioExiste.empresa_id;
 
     //esto me ha ayudado la ia, ya que si no siempre me fallaba porque el email es el mismo y no se actualizaba
     // comprobar que el email no está usado por OTRO usuario distinto
@@ -201,18 +260,10 @@ export const updateUsuario = async (req, res) => {
       return res.status(404).json({ message: "Empresa no encontrada" });
     }
 
-    //busco el usuario por el id para ver si existe
-    const usuarioExiste = await Usuario.findByPk(id);
-
-    //valido que el usuario exista
-    if (!usuarioExiste) {
-      return res.status(404).json({ message: "Usuario no encontrado" });
-    }
-
     //si es una cuenta demo no dejo modificar nada para que ningun tester
     //la pueda romper al resto. El "tipo" lo lee el interceptor del frontend
     //para no redirigir a /nopermisos y dejar al usuario donde estaba
-    if (DEMO_EMAILS.includes(usuarioExiste.email)) {
+    if (esEmailDemo(usuarioExiste.email)) {
       return res.status(403).json({
         message: "Las cuentas DEMO estan bloqueadas y no se pueden modificar",
         tipo: "CUENTA_DEMO",
@@ -265,13 +316,8 @@ export const updateUsuario = async (req, res) => {
     const passwordNueva = password ? password.trim() : "";
 
     if (passwordNueva.length > 0) {
-      const regexPasswordFuerte =
-        /^(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$/;
-      if (!regexPasswordFuerte.test(passwordNueva)) {
-        return res.status(400).json({
-          message:
-            "La contraseña debe tener al menos 8 caracteres, una mayúscula, números y un carácter especial",
-        });
+      if (!REGEX_PASSWORD_FUERTE.test(passwordNueva)) {
+        return res.status(400).json({ message: MENSAJE_PASSWORD_FUERTE });
       }
 
       const hashedPassword = await hashPassword(passwordNueva);
@@ -329,9 +375,15 @@ export const deleteUsuario = async (req, res) => {
       return res.status(404).json({ message: "Usuario no encontrado" });
     }
 
+    //el usuario debe ser de mi empresa (404 si es de otra) y un no superadmin no puede borrar superadmins
+    if (!assertOwnsRecurso(req, res, usuario)) return;
+    if (usuario.rol === "superadmin" && !esSuperadmin(req)) {
+      return res.status(404).json({ message: "Usuario no encontrado" });
+    }
+
     //las cuentas demo tampoco se pueden borrar. El "tipo" lo lee el interceptor
     //del frontend para no redirigir a /nopermisos y dejar al usuario donde estaba
-    if (DEMO_EMAILS.includes(usuario.email)) {
+    if (esEmailDemo(usuario.email)) {
       return res.status(403).json({
         message: "Las cuentas DEMO estan bloqueadas y no se pueden eliminar",
         tipo: "CUENTA_DEMO",
@@ -401,7 +453,7 @@ export const deleteUsuarioCorreo = async (req, res) => {
 
     //las cuentas demo tampoco se pueden borrar. El "tipo" lo lee el interceptor
     //del frontend para no redirigir a /nopermisos y dejar al usuario donde estaba
-    if (DEMO_EMAILS.includes(usuario.email)) {
+    if (esEmailDemo(usuario.email)) {
       return res.status(403).json({
         message: "Las cuentas DEMO estan bloqueadas y no se pueden eliminar",
         tipo: "CUENTA_DEMO",
@@ -448,7 +500,7 @@ export const solicitarRecuperacion = async (req, res) => {
 
     //si piden recuperar la contraseña de una cuenta demo no genero token ni mando email
     //devuelvo el mismo mensaje generico para no dar pistas de que esta protegida
-    if (DEMO_EMAILS.includes(email)) {
+    if (esEmailDemo(email)) {
       return res.status(200).json({ message: "Si el email está registrado, recibirás un correo en breve." });
     }
 
@@ -507,6 +559,11 @@ export const restablecerPassword = async (req, res) => {
       //limpio el token caducado de la base de datos para que no ocupe espacio
       await usuario.update({ reset_token: null, reset_token_expira: null });
       return res.status(400).json({ message: "El enlace ha caducado. Solicita uno nuevo." });
+    }
+
+    //la nueva password debe cumplir la politica de password fuerte
+    if (!REGEX_PASSWORD_FUERTE.test(String(password ?? ""))) {
+      return res.status(400).json({ message: MENSAJE_PASSWORD_FUERTE });
     }
 
     //hasheo la nueva contraseña antes de guardarla en la base de datos
@@ -634,7 +691,7 @@ export const crearAdminInicial = async (req, res) => {
       .status(201)
       .json({ message: "Admin inicial creado correctamente", usuario });
   } catch (error) {
-    console.error("[crearAdminInicial] error:", error);
+    logger.error("crearAdminInicial", error);
     res.status(500).json({ message: "Error al crear el admin inicial" });
   }
 };

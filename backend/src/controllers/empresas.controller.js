@@ -10,6 +10,7 @@ import {
   generarTokenVerificacion,
 } from "../utils/seguridad.js";
 import { logger } from "../utils/logger.js";
+import { assertEmpresaIdParam } from "../utils/tenant.js";
 
 export const getEmpresas = async (req, res) => {
   try {
@@ -40,6 +41,9 @@ export const getEmpresa = async (req, res) => {
     if (!id) {
       return res.status(400).json({ message: "El ID es requerido" });
     }
+
+    //el id de la URL debe coincidir con la empresa del JWT (salvo superadmin)
+    if (!assertEmpresaIdParam(req, res, "id")) return;
 
     //busco la empresa por el id
     const empresa = await Empresa.findByPk(id);
@@ -79,13 +83,8 @@ export const getEmpresaByNif = async (req, res) => {
       where: { nif: nifMayusculas },
     });
 
-    //valido que la empresa exista
-    if (!empresa) {
-      return res.status(404).json({ message: "La empresa no existe" });
-    }
-
-    //devuelvo la empresa
-    res.status(200).json(empresa);
+    //endpoint publico: solo digo si existe, nunca devuelvo los datos de la empresa
+    res.status(200).json({ existe: !!empresa });
   } catch (error) {
     //muestro el error por consola
     logger.error("getEmpresaByNif", error);
@@ -231,6 +230,9 @@ export const updateEmpresa = async (req, res) => {
     if (!id) {
       return res.status(400).json({ message: "El ID es requerido" });
     }
+
+    //el id de la URL debe coincidir con la empresa del JWT (salvo superadmin)
+    if (!assertEmpresaIdParam(req, res, "id")) return;
 
     //busco la empresa por el id
     const empresaExiste = await Empresa.findByPk(id);

@@ -1,19 +1,17 @@
-FROM node:18-alpine
+FROM node:22-alpine
 
-# Creamos el directorio de la app
 WORKDIR /app
+ENV NODE_ENV=production
 
-# Copiamos solo los archivos de dependencias primero (optimiza la caché de Docker)
+# Primero solo los manifiestos de dependencias para aprovechar la cache de capas
 COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
 
-# Instalamos solo las dependencias de producción
-RUN npm install --production
+COPY src ./src
+COPY scripts ./scripts
 
-# Copiamos el resto del código (la carpeta src)
-COPY . .
+# No ejecutar como root dentro del contenedor
+USER node
 
-# Exponemos el puerto que usas en tu .env
 EXPOSE 3000
-
-# Iniciamos la app usando el script de tu package.json
-CMD ["npm", "start"]
+CMD ["node", "src/server.js"]
