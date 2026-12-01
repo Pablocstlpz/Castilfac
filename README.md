@@ -15,7 +15,7 @@
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-[**Demo en vivo**](https://castilfac.vercel.app) · [Arquitectura](#arquitectura) · [Arrancar en local](#arrancar-en-local) · [Autor](#autor)
+[**Demo en vivo**](https://castilfac.pablosrv.com) · [Arquitectura](#arquitectura) · [Arrancar en local](#arrancar-en-local) · [Autor](#autor)
 
 </div>
 
@@ -43,7 +43,7 @@ Cada empresa paga su suscripción con **Stripe** (con 14 días de prueba) y sus 
 | Administrador | `admin@demo.com` | `<!-- TODO -->` |
 | Operario | `operario@demo.com` | `<!-- TODO -->` |
 
-Las cuentas demo están protegidas: no se pueden editar, borrar ni recuperar su contraseña.
+Entra en [castilfac.pablosrv.com](https://castilfac.pablosrv.com) con cualquiera de estas cuentas. Están protegidas: no se pueden editar, borrar ni recuperar su contraseña.
 
 <!-- CAPTURAS -->
 
@@ -91,7 +91,7 @@ flowchart LR
 | Backend | Node.js 22, Express 5, Sequelize 6, express-validator, helmet, express-rate-limit, bcrypt, jsonwebtoken |
 | Datos | MariaDB 10.11 |
 | Integraciones | Stripe (Checkout + webhooks), Google Identity, Nodemailer |
-| Infraestructura | Docker y docker compose, nginx (SPA), Vercel (frontend de la demo), servidor propio con despliegue automático desde GitHub |
+| Infraestructura | Docker y docker compose, nginx (SPA), servidor propio (Linux ARM) con despliegue automático desde GitHub |
 
 ### Decisiones técnicas
 

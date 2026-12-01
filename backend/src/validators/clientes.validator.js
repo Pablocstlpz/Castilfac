@@ -11,8 +11,7 @@ import { handleValidation } from "./_handle.js";
 //reglas comunes para crear o actualizar un cliente
 //en update todos los campos son opcionales para permitir parciales
 const reglasComunes = (paraCrear) => [
-  body("nombre_empresa_o_particular")
-    [paraCrear ? "exists" : "optional"]({ checkFalsy: !paraCrear })
+  body("nombre_empresa_o_particular")[paraCrear ? "exists" : "optional"]({ checkFalsy: !paraCrear })
     .isString()
     .trim()
     .notEmpty()

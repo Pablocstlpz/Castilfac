@@ -19,7 +19,10 @@ import { checkSuscripcion } from "../middlewares/checkSuscripcion.middleware.js"
 const router = Router();
 
 //todas las rutas de pedidos requieren JWT y suscripcion vigente
-router.use(autenticarToken, checkSuscripcion);
+//IMPORTANTE: el middleware se limita a las rutas de este router. Con router.use(...) a secas se ejecutaria
+//para TODA peticion /api que llegue a este router, incluidas las de routers montados despues (stripe, suscripcion),
+//y una empresa con la prueba vencida no podria ni consultar su suscripcion ni pagar
+router.use("/pedidos", autenticarToken, checkSuscripcion);
 
 //las rutas especificas van ANTES que /pedidos/:id para que express no las capture como si fueran un id
 //roles que pueden gestionar pedidos a nivel de empresa (el operario solo ve y cierra los suyos)

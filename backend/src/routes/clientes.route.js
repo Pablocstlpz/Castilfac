@@ -20,7 +20,10 @@ import {
 const router = Router();
 
 //todas las rutas de clientes requieren JWT y suscripcion activa
-router.use(autenticarToken, checkSuscripcion);
+//IMPORTANTE: el middleware se limita a las rutas de este router. Con router.use(...) a secas se ejecutaria
+//para TODA peticion /api que llegue a este router, incluidas las de routers montados despues (stripe, suscripcion),
+//y una empresa con la prueba vencida no podria ni consultar su suscripcion ni pagar
+router.use("/clientes", autenticarToken, checkSuscripcion);
 
 router.get("/clientes/:empresa_id", validarEmpresaIdParam, getClientesByEmpresa);
 router.get("/clientes/id/:id", validarIdParam, getClienteById);

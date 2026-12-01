@@ -41,6 +41,7 @@ const VARIABLES_REQUERIDAS = [
   "DB_USER",
   "DB_PASSWORD",
   "DB_DATABASE",
+  "STRIPE_SECRET_KEY", //la libreria de Stripe lanza una excepcion al cargarse si falta
 ];
 
 //funcion para validar que el .env tiene todo lo necesario antes de arrancar

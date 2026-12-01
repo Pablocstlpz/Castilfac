@@ -1,10 +1,11 @@
 import {Sequelize} from 'sequelize'
 
-import { logger } from "../utils/logger.js";
-import { DB_DATABASE, DB_HOST, DB_PASSWORD, DB_USER } from "../config.js";
+import { DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_USER } from "../config.js";
 
 export const sequelize = new Sequelize(DB_DATABASE, DB_USER, DB_PASSWORD, {
   host: DB_HOST,
+  //sin esto DB_PORT se ignoraba y siempre se conectaba al 3306
+  port: DB_PORT ? Number(DB_PORT) : 3306,
   dialect: "mysql",
   //opciones que se pasan directamente al driver mysql2.
   //keep-alive a nivel TCP evita que routers/NAT/firewalls cierren el socket en silencio
@@ -26,18 +27,6 @@ export const sequelize = new Sequelize(DB_DATABASE, DB_USER, DB_PASSWORD, {
   },
   logging: false, //no muestra en consola las consultas SQL
 });
-
-//verifico la conexión al arrancar
-const testConnection = async () => {
-  try {
-    await sequelize.authenticate();
-    logger.info("db", "Conexión con la base de datos establecida correctamente");
-  } catch (error) {
-    logger.error("db", `Error al conectar con la base de datos: ${error.message}`);
-  }
-};
-
-testConnection();
 
 //devuelve la instancia de Sequelize (se mantiene por compatibilidad con código que la pide de forma asíncrona)
 export const conexionBD = async () => sequelize;

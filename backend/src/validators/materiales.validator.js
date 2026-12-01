@@ -23,26 +23,22 @@ const MAX_PRECIO = 1_000_000;
 //reglas comunes para crear y actualizar un material
 //paraCrear=true marca como required los campos imprescindibles
 const reglasComunes = (paraCrear) => [
-  body("nombre")
-    [paraCrear ? "exists" : "optional"]({ checkFalsy: !paraCrear })
+  body("nombre")[paraCrear ? "exists" : "optional"]({ checkFalsy: !paraCrear })
     .isString().withMessage("El nombre debe ser texto")
     .trim()
     .notEmpty().withMessage("El nombre es obligatorio")
     .isLength({ max: MAX_NOMBRE })
     .withMessage(`El nombre no puede superar ${MAX_NOMBRE} caracteres`),
 
-  body("categoria_id")
-    [paraCrear ? "exists" : "optional"]({ checkNull: true })
+  body("categoria_id")[paraCrear ? "exists" : "optional"]({ checkNull: true })
     .isInt({ min: 1 })
     .withMessage("categoria_id debe ser un entero positivo"),
 
-  body("tipo_unidad")
-    [paraCrear ? "exists" : "optional"]({ checkFalsy: !paraCrear })
+  body("tipo_unidad")[paraCrear ? "exists" : "optional"]({ checkFalsy: !paraCrear })
     .isIn(TIPOS_UNIDAD)
     .withMessage(`tipo_unidad debe ser uno de: ${TIPOS_UNIDAD.join(", ")}`),
 
-  body("precio_base")
-    [paraCrear ? "exists" : "optional"]({ checkNull: true })
+  body("precio_base")[paraCrear ? "exists" : "optional"]({ checkNull: true })
     .isFloat({ min: 0, max: MAX_PRECIO })
     .withMessage(`precio_base debe ser un numero entre 0 y ${MAX_PRECIO}`),
 
