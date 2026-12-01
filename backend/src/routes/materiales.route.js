@@ -22,7 +22,10 @@ import {
 const router = Router();
 
 //todas las rutas de materiales requieren JWT y suscripcion vigente
-router.use(autenticarToken, checkSuscripcion);
+//IMPORTANTE: el middleware se limita a las rutas de este router. Con router.use(...) a secas se ejecutaria
+//para TODA peticion /api que llegue a este router, incluidas las de routers montados despues (stripe, suscripcion),
+//y una empresa con la prueba vencida no podria ni consultar su suscripcion ni pagar
+router.use("/materiales", autenticarToken, checkSuscripcion);
 
 //listado enriquecido con categoria y precio empresa (para el catalogo y la tabla de precios)
 router.get(

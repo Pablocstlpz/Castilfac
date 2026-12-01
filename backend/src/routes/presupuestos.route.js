@@ -14,7 +14,10 @@ import { checkSuscripcion } from "../middlewares/checkSuscripcion.middleware.js"
 const router = express.Router();
 
 //todas las rutas de presupuestos requieren JWT y suscripcion vigente
-router.use(autenticarToken, checkSuscripcion);
+//IMPORTANTE: el middleware se limita a las rutas de este router. Con router.use(...) a secas se ejecutaria
+//para TODA peticion /api que llegue a este router, incluidas las de routers montados despues (stripe, suscripcion),
+//y una empresa con la prueba vencida no podria ni consultar su suscripcion ni pagar
+router.use(["/presupuestos", "/empresas/:id/presupuestos"], autenticarToken, checkSuscripcion);
 
 //el operario solo necesita ver el detalle de un presupuesto de un pedido que tenga asignado (el controller lo limita)
 const SOLO_ADMIN = autorizarRol(["admin", "superadmin"]);

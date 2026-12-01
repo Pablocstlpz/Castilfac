@@ -2,11 +2,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 
-import { PORT, FRONTEND_URL, validarConfig } from "./config.js";
-
-//valido que el .env tenga todo lo necesario antes de empezar a importar nada mas
-//asi si falta alguna variable critica el proceso muere antes de levantar la API
-validarConfig();
+import { FRONTEND_URL } from "./config.js";
 import { empresasRoutes } from "./routes/empresas.route.js";
 import { usuariosRoutes } from "./routes/usuarios.route.js";
 import { pedidosRoutes } from "./routes/pedidos.route.js";
@@ -27,6 +23,8 @@ import { authRoutes } from "./routes/auth.route.js";
 import "./models/associations.js";
 import { logger } from "./utils/logger.js";
 
+//este modulo solo CONSTRUYE la aplicacion Express: no escucha en ningun puerto ni abre la conexion
+//a la BD al importarse. Asi los tests pueden importarla con supertest; el arranque real esta en server.js
 const app = express();
 
 //trust proxy: si la API esta detras de un reverse-proxy (nginx, cloudflare, traefik...)
@@ -114,6 +112,4 @@ app.use((err, req, res, next) => {
   res.status(status).json({ message: "Error interno del servidor" });
 });
 
-app.listen(PORT, () => {
-  logger.info("app", `Servidor corriendo en http://localhost:${PORT}`);
-});
+export default app;
