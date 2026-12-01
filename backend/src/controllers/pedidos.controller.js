@@ -1,6 +1,7 @@
 import { Pedido } from "../models/pedido.model.js";
 import { Usuario } from "../models/usuario.model.js";
 import { Cliente } from "../models/cliente.model.js";
+import { Presupuesto } from "../models/presupuesto.model.js";
 import { sequelize } from "../data/db.js";
 import {
   assertEmpresaIdParam,
@@ -8,6 +9,7 @@ import {
   empresaIdEfectivo,
   esSuperadmin,
 } from "../utils/tenant.js";
+import { logger } from "../utils/logger.js";
 
 //SELECT base para traer pedidos con el nombre y direccion del cliente en una sola query
 //asi el frontend no tiene que hacer una llamada extra por cada pedido para conseguir el nombre del cliente
@@ -43,6 +45,19 @@ const validarClienteDeMiEmpresa = async (req, res) => {
   return true;
 };
 
+//helper local: un operario solo puede ver/tocar los pedidos que tiene asignados
+//devuelve false (y responde 404 para no filtrar existencia) si es operario y el pedido no es suyo
+const operarioPuedeVerPedido = (req, res, pedido) => {
+  if (
+    req.user?.rol === "operario" &&
+    String(pedido.operario_asignado_id) !== String(req.user.id)
+  ) {
+    res.status(404).json({ message: "Recurso no encontrado" });
+    return false;
+  }
+  return true;
+};
+
 //funcion para obtener TODOS los pedidos del sistema (solo superadmin via autorizarRol en la ruta)
 export const getPedidos = async (req, res) => {
   try {
@@ -52,7 +67,7 @@ export const getPedidos = async (req, res) => {
         `);
     res.status(200).json(pedidos);
   } catch (error) {
-    console.error("[getPedidos] error:", error);
+    logger.error("getPedidos", error);
     res.status(500).json({ message: "Error al obtener los pedidos" });
   }
 };
@@ -65,6 +80,8 @@ export const getPedidoById = async (req, res) => {
     //primero busco con sequelize para poder validar la empresa antes de devolver los datos
     const pedido = await Pedido.findByPk(id);
     if (!assertOwnsRecurso(req, res, pedido)) return;
+    //un operario solo puede ver sus pedidos asignados
+    if (!operarioPuedeVerPedido(req, res, pedido)) return;
 
     //si pasa el chequeo de tenant, recupero el pedido enriquecido con el cliente via SQL crudo
     const [pedidos] = await sequelize.query(
@@ -81,7 +98,7 @@ export const getPedidoById = async (req, res) => {
 
     res.status(200).json(pedidos[0]);
   } catch (error) {
-    console.error("[getPedidoById] error:", error);
+    logger.error("getPedidoById", error);
     res.status(500).json({ message: "Error al obtener el pedido" });
   }
 };
@@ -122,7 +139,7 @@ export const getPedidosByOperario = async (req, res) => {
 
     res.status(200).json(pedidos);
   } catch (error) {
-    console.error("[getPedidosByOperario] error:", error);
+    logger.error("getPedidosByOperario", error);
     res.status(500).json({
       message: "Error al obtener los pedidos asignados a este operario",
     });
@@ -148,7 +165,7 @@ export const getPedidosByCliente = async (req, res) => {
 
     res.status(200).json(pedidos);
   } catch (error) {
-    console.error("[getPedidosByCliente] error:", error);
+    logger.error("getPedidosByCliente", error);
     res
       .status(500)
       .json({ message: "Error al obtener los pedidos de este cliente" });
@@ -183,7 +200,7 @@ export const getFinanzasByEmpresa = async (req, res) => {
 
     res.status(200).json(pedidos);
   } catch (error) {
-    console.error("[getFinanzasByEmpresa] error:", error);
+    logger.error("getFinanzasByEmpresa", error);
     res
       .status(500)
       .json({ message: "Error al obtener las finanzas de esta empresa" });
@@ -209,7 +226,7 @@ export const getPedidosByEmpresa = async (req, res) => {
 
     res.status(200).json(pedidos);
   } catch (error) {
-    console.error("[getPedidosByEmpresa] error:", error);
+    logger.error("getPedidosByEmpresa", error);
     res
       .status(500)
       .json({ message: "Error al obtener los pedidos de esta empresa" });
@@ -232,7 +249,7 @@ export const existePedidoDePresupuesto = async (req, res) => {
 
     res.status(200).json({ existe: !!pedido });
   } catch (error) {
-    console.error("[existePedidoDePresupuesto] error:", error);
+    logger.error("existePedidoDePresupuesto", error);
     res.status(500).json({ message: "Error al comprobar el pedido" });
   }
 };
@@ -257,6 +274,12 @@ export const createPedido = async (req, res) => {
     const empresa_id = empresaIdEfectivo(req);
     if (!empresa_id) {
       return res.status(400).json({ message: "Empresa no identificada" });
+    }
+
+    //el presupuesto debe ser de la misma empresa (404 si no, para no filtrar existencia)
+    const presupuesto = await Presupuesto.findByPk(presupuesto_id);
+    if (!presupuesto || String(presupuesto.empresa_id) !== String(empresa_id)) {
+      return res.status(404).json({ message: "Presupuesto no encontrado" });
     }
 
     //compruebo que el cliente y el operario asignado (si llega) son de la misma empresa
@@ -288,7 +311,7 @@ export const createPedido = async (req, res) => {
 
     res.status(201).json(nuevoPedido);
   } catch (error) {
-    console.error("[createPedido] error:", error);
+    logger.error("createPedido", error);
     res.status(500).json({ message: "Error al crear el pedido" });
   }
 };
@@ -362,7 +385,7 @@ export const updatePedido = async (req, res) => {
 
     res.status(200).json({ message: "Pedido actualizado correctamente" });
   } catch (error) {
-    console.error("[updatePedido] error:", error);
+    logger.error("updatePedido", error);
     res.status(500).json({ message: "Error al actualizar el pedido" });
   }
 };
@@ -378,7 +401,7 @@ export const deletePedido = async (req, res) => {
     await pedido.destroy();
     res.status(200).json({ message: "Pedido borrado correctamente" });
   } catch (error) {
-    console.error("[deletePedido] error:", error);
+    logger.error("deletePedido", error);
     res.status(500).json({ message: "Error al borrar el pedido" });
   }
 };
@@ -391,6 +414,9 @@ export const marcarComoFabricado = async (req, res) => {
     const pedido = await Pedido.findByPk(id);
     if (!assertOwnsRecurso(req, res, pedido)) return;
 
+    //un operario solo puede marcar como fabricados sus pedidos asignados
+    if (!operarioPuedeVerPedido(req, res, pedido)) return;
+
     pedido.estado_fabricacion = "fabricado";
     await pedido.save();
 
@@ -398,7 +424,7 @@ export const marcarComoFabricado = async (req, res) => {
       .status(200)
       .json({ message: "Pedido marcado como fabricado correctamente" });
   } catch (error) {
-    console.error("[marcarComoFabricado] error:", error);
+    logger.error("marcarComoFabricado", error);
     res
       .status(500)
       .json({ message: "Error al marcar como fabricado el pedido" });
@@ -432,7 +458,7 @@ export const getPedidosHistorialByOperario = async (req, res) => {
     //lista vacia -> 200 + []
     res.status(200).json(pedidos);
   } catch (error) {
-    console.error("[getPedidosHistorialByOperario] error:", error);
+    logger.error("getPedidosHistorialByOperario", error);
     res
       .status(500)
       .json({ message: "Error al obtener los pedidos de este operario" });

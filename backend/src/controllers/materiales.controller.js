@@ -5,6 +5,7 @@ import { PrecioEmpresa } from "../models/precioEmpresa.model.js";
 import { HistorialPrecioBase } from "../models/historialPrecioBase.model.js";
 import { sequelize } from "../data/db.js";
 import { assertEmpresaIdParam } from "../utils/tenant.js";
+import { logger } from "../utils/logger.js";
 
 //funcion para obtener los materiales de una empresa enriquecidos con su categoria y su precio empresa
 //esto es lo que pide el catalogo para mostrar el listado completo
@@ -42,7 +43,7 @@ export const obtenerMaterialesConPrecioEmpresa = async (req, res) => {
 
     res.status(200).json(resultado);
   } catch (error) {
-    console.error("Error al obtener materiales con precio de empresa:", error);
+    logger.error("getMaterialesConPrecioEmpresa", error);
     res.status(500).json({ message:"Error al obtener materiales con precio de empresa" });
   }
 };
@@ -59,7 +60,7 @@ export const obtenerMateriales = async (req, res) => {
     //lista vacia -> 200 + [] para que el frontend no falle
     res.status(200).json(materiales);
   } catch (error) {
-    console.error("Error al obtener materiales:", error);
+    logger.error("getMateriales", error);
     res.status(500).json({ message:"Error al obtener materiales" });
   }
 };
@@ -79,7 +80,7 @@ export const obtenerMaterialPorId = async (req, res) => {
 
     res.status(200).json(material);
   } catch (error) {
-    console.error("Error al obtener material por ID:", error);
+    logger.error("getMaterialPorId", error);
     res.status(500).json({ message:"Error al obtener material por ID" });
   }
 };
@@ -101,7 +102,7 @@ export const toggleActivoMaterial = async (req, res) => {
 
     res.status(200).json(material);
   } catch (error) {
-    console.error("Error al cambiar estado del material:", error);
+    logger.error("cambiarEstadoMaterial", error);
     res.status(500).json({ message:"Error al cambiar estado del material" });
   }
 };
@@ -130,10 +131,10 @@ export const crearMaterial = async (req, res) => {
       referencia_proveedor,
       atributos_extra,
       imagen_url,
-      usuario_id,
     } = req.body;
 
-    const idUsuarioCreador = usuario_id ?? null;
+    //el usuario que crea el material (auditoria) sale del JWT, no del body
+    const idUsuarioCreador = req.user?.id ?? null;
 
     //creo el material en la BD
     const nuevoMaterial = await Material.create(
@@ -173,7 +174,7 @@ export const crearMaterial = async (req, res) => {
   } catch (error) {
     //si algo falla hago rollback para no dejar el material sin su historial inicial
     if (transaccion) await transaccion.rollback();
-    console.error("Error al crear material:", error);
+    logger.error("createMaterial", error);
     res.status(500).json({ message: "Error al crear material" });
   }
 };
@@ -223,7 +224,7 @@ export const actualizarMaterial = async (req, res) => {
 
     res.status(200).json(material);
   } catch (error) {
-    console.error("Error al actualizar material:", error);
+    logger.error("updateMaterial", error);
     res.status(500).json({ message:"Error al actualizar material" });
   }
 };
@@ -245,7 +246,7 @@ export const eliminarMaterial = async (req, res) => {
 
     res.status(200).json({ message: "Material eliminado correctamente" });
   } catch (error) {
-    console.error("Error al eliminar material:", error);
+    logger.error("deleteMaterial", error);
     res.status(500).json({ message:"Error al eliminar material" });
   }
 };

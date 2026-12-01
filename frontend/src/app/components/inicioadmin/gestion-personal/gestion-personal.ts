@@ -8,6 +8,7 @@ import { DatePipe } from '@angular/common';
 import { UpperCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import Swal from 'sweetalert2';
+import { environment } from '../../../../environments/environment';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SpinnerCargaDatos } from '../../partes-html/spinner-carga-datos/spinner-carga-datos';
 
@@ -23,12 +24,11 @@ export class GestionPersonal {
   private router = inject(Router);
   private translate = inject(TranslateService);
 
-  //cuentas demo: no las dejo borrar desde el listado para que no las rompan
-  //a la gente que esta probando la app
-  private readonly DEMO_EMAILS: string[] = ['admin@demo.com', 'operario@demo.com'];
+  //cuentas demo (ver environment): no se pueden borrar desde el listado
+  private readonly demoEmails = environment.demoEmails.map((e) => e.toLowerCase());
 
   esCuentaDemo(email: string | undefined | null): boolean {
-    return !!email && this.DEMO_EMAILS.includes(email);
+    return !!email && this.demoEmails.includes(email.toLowerCase());
   }
 
   public usuarios = signal<Usuario[]>([]);

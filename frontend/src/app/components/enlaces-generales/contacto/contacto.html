@@ -1,39 +1,34 @@
 <section class="bg-white dark:bg-gray-900 min-h-screen">
     <div class="py-8 lg:py-16 px-4 mx-auto max-w-screen-md">
-        
+
         <h2 class="mb-4 text-4xl tracking-tight font-extrabold text-center text-gray-900 dark:text-white">{{ 'contact.title' | translate }}</h2>
-        <p class="mb-8 lg:mb-16 font-light text-center text-gray-500 dark:text-gray-400 sm:text-xl">
+        <p class="mb-8 lg:mb-12 font-light text-center text-gray-500 dark:text-gray-400 sm:text-xl">
             {{ 'contact.subtitle' | translate }}
         </p>
-        
-        <div class="flex flex-col items-center justify-center mb-12 space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4">
-            <a href="mailto:castilfac@gmail.com" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700 dark:focus:ring-gray-800 transition-colors">
-                <svg class="w-5 h-5 mr-2 text-primary-600 dark:text-primary-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path></svg>
-                castilfac&#64;gmail.com
+
+        <div class="flex justify-center mb-12">
+            <a href="https://portfolio.pablosrv.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800 transition-colors">
+                {{ 'contact.portfolioButton' | translate }}
+                <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H18v4.5M18 6l-8.5 8.5M10 6H7a2 2 0 00-2 2v9a2 2 0 002 2h9a2 2 0 002-2v-3"></path></svg>
             </a>
         </div>
-  
+
         <div class="flex items-center mb-8">
             <div class="w-full h-px bg-gray-200 dark:bg-gray-700"></div>
-            <span class="px-4 text-sm text-gray-500 dark:text-gray-400 font-medium">{{ 'contact.divider' | translate }}</span>
+            <span class="px-4 text-sm text-gray-500 dark:text-gray-400 font-medium whitespace-nowrap">{{ 'contact.otherLinks' | translate }}</span>
             <div class="w-full h-px bg-gray-200 dark:bg-gray-700"></div>
         </div>
-  
-        <form action="mailto:castilfac@gmail.com" method="post" enctype="text/plain" class="space-y-8">
-            <div>
-                <label for="email" class="block mb-2 text-sm font-medium text-gray-900 dark:text-gray-300">{{ 'contact.emailLabel' | translate }}</label>
-                <input type="email" id="email" name="correo" class="shadow-sm bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 dark:shadow-sm-light transition-colors" [attr.placeholder]="'contact.emailPlaceholder' | translate" required>
-            </div>
-            <div>
-                <label for="subject" class="block mb-2 text-sm font-medium text-gray-900 dark:text-gray-300">{{ 'contact.subjectLabel' | translate }}</label>
-                <input type="text" id="subject" name="asunto" class="block p-3 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 shadow-sm focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 dark:shadow-sm-light transition-colors" [attr.placeholder]="'contact.subjectPlaceholder' | translate" required>
-            </div>
-            <div class="sm:col-span-2">
-                <label for="message" class="block mb-2 text-sm font-medium text-gray-900 dark:text-gray-400">{{ 'contact.messageLabel' | translate }}</label>
-                <textarea id="message" name="mensaje" rows="6" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg shadow-sm border border-gray-300 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 transition-colors" [attr.placeholder]="'contact.messagePlaceholder' | translate"></textarea>
-            </div>
-            <button type="submit" class="py-3 px-5 text-sm font-medium text-center text-white rounded-lg bg-primary-700 sm:w-fit hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800 transition-colors">{{ 'contact.submit' | translate }}</button>
-        </form>
-        
+
+        <div class="flex flex-col items-center justify-center space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4">
+            <a href="https://www.linkedin.com/in/pablo-m-del-castillo-l%C3%B3pez-5145aa3b8/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700 dark:focus:ring-gray-800 transition-colors">
+                <i class="fa-brands fa-linkedin mr-2 text-primary-600 dark:text-primary-500" aria-hidden="true"></i>
+                {{ 'contact.linkedin' | translate }}
+            </a>
+            <a href="https://github.com/Pablocstlpz" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700 dark:focus:ring-gray-800 transition-colors">
+                <i class="fa-brands fa-github mr-2 text-primary-600 dark:text-primary-500" aria-hidden="true"></i>
+                {{ 'contact.github' | translate }}
+            </a>
+        </div>
+
     </div>
-  </section>
+</section>

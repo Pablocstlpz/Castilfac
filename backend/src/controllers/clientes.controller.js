@@ -6,6 +6,7 @@ import {
   assertOwnsRecurso,
   empresaIdEfectivo,
 } from "../utils/tenant.js";
+import { logger } from "../utils/logger.js";
 
 //las validaciones de formato (tipo_cliente, longitudes, regex de telefono y NIF/CIF, descuento_fijo, email)
 //las hace el validator de express-validator en la ruta antes de llegar al controller
@@ -24,7 +25,7 @@ export const getClientesByEmpresa = async (req, res) => {
     //reservo el 404 para los casos en los que se pida un id concreto que no existe
     res.status(200).json(clientes);
   } catch (error) {
-    console.error("[getClientesByEmpresa] error:", error);
+    logger.error("getClientesByEmpresa", error);
     res
       .status(500)
       .json({ message: "Error al obtener los clientes de esta empresa" });
@@ -39,7 +40,7 @@ export const getClienteById = async (req, res) => {
     if (!assertOwnsRecurso(req, res, cliente)) return;
     res.status(200).json(cliente);
   } catch (error) {
-    console.error("[getClienteById] error:", error);
+    logger.error("getClienteById", error);
     res.status(500).json({ message: "Error al obtener el cliente" });
   }
 };
@@ -77,7 +78,7 @@ export const addCliente = async (req, res) => {
 
     res.status(201).json(cliente);
   } catch (error) {
-    console.error("[addCliente] error:", error);
+    logger.error("addCliente", error);
     res.status(500).json({ message: "Error al añadir el cliente" });
   }
 };
@@ -104,7 +105,7 @@ export const deleteCliente = async (req, res) => {
     await cliente.destroy();
     res.status(200).json({ message: "Cliente borrado correctamente" });
   } catch (error) {
-    console.error("[deleteCliente] error:", error);
+    logger.error("deleteCliente", error);
     res.status(500).json({ message: "Error al borrar el cliente" });
   }
 };
@@ -140,7 +141,7 @@ export const updateCliente = async (req, res) => {
 
     res.status(200).json(clienteActualizado);
   } catch (error) {
-    console.error("[updateCliente] error:", error);
+    logger.error("updateCliente", error);
     res.status(500).json({ message: "Error al actualizar el cliente" });
   }
 };

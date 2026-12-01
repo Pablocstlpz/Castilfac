@@ -8,7 +8,7 @@ import {
   updateCliente,
   deleteCliente,
 } from "../controllers/clientes.controller.js";
-import { autenticarToken } from "../middlewares/auth.middleware.js";
+import { autenticarToken, autorizarRol } from "../middlewares/auth.middleware.js";
 import { checkSuscripcion } from "../middlewares/checkSuscripcion.middleware.js";
 import {
   validarCrearCliente,
@@ -24,8 +24,8 @@ router.use(autenticarToken, checkSuscripcion);
 
 router.get("/clientes/:empresa_id", validarEmpresaIdParam, getClientesByEmpresa);
 router.get("/clientes/id/:id", validarIdParam, getClienteById);
-router.post("/clientes", validarCrearCliente, addCliente);
-router.put("/clientes/:id", validarActualizarCliente, updateCliente);
-router.delete("/clientes/:id", validarIdParam, deleteCliente);
+router.post("/clientes", autorizarRol(["admin", "superadmin"]), validarCrearCliente, addCliente);
+router.put("/clientes/:id", autorizarRol(["admin", "superadmin"]), validarActualizarCliente, updateCliente);
+router.delete("/clientes/:id", autorizarRol(["admin", "superadmin"]), validarIdParam, deleteCliente);
 
 export { router as clientesRoutes };

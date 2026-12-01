@@ -8,7 +8,7 @@ import {
   createPresupuesto,
   patchEstadoPresupuesto,
 } from "../controllers/presupuestos.controller.js";
-import { autenticarToken } from "../middlewares/auth.middleware.js";
+import { autenticarToken, autorizarRol } from "../middlewares/auth.middleware.js";
 import { checkSuscripcion } from "../middlewares/checkSuscripcion.middleware.js";
 
 const router = express.Router();
@@ -16,10 +16,13 @@ const router = express.Router();
 //todas las rutas de presupuestos requieren JWT y suscripcion vigente
 router.use(autenticarToken, checkSuscripcion);
 
-router.get("/empresas/:id/presupuestos", getPresupuestos);
+//el operario solo necesita ver el detalle de un presupuesto de un pedido que tenga asignado (el controller lo limita)
+const SOLO_ADMIN = autorizarRol(["admin", "superadmin"]);
+
+router.get("/empresas/:id/presupuestos", SOLO_ADMIN, getPresupuestos);
 router.get("/presupuestos/:id", getPresupuestoById);
-router.put("/presupuestos/:id", updatePresupuesto);
-router.patch("/presupuestos/:id/estado", patchEstadoPresupuesto);
-router.post("/presupuestos", createPresupuesto);
+router.put("/presupuestos/:id", SOLO_ADMIN, updatePresupuesto);
+router.patch("/presupuestos/:id/estado", SOLO_ADMIN, patchEstadoPresupuesto);
+router.post("/presupuestos", SOLO_ADMIN, createPresupuesto);
 
 export { router as presupuestosRoutes };

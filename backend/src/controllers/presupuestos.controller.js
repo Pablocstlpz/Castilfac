@@ -3,6 +3,7 @@
 import { Op } from "sequelize";
 import { sequelize } from "../data/db.js";
 import { Presupuesto } from "../models/presupuesto.model.js";
+import { Pedido } from "../models/pedido.model.js";
 import { Cliente } from "../models/cliente.model.js";
 import { Elemento } from "../models/elemento.model.js";
 import { ElementoMaterial } from "../models/elementoMaterial.model.js";
@@ -35,7 +36,7 @@ export const patchEstadoPresupuesto = async (req, res) => {
     await presupuesto.update({ estado, fecha_actualizacion: new Date() });
     res.status(200).json({ message: "Estado actualizado correctamente" });
   } catch (error) {
-    console.error("[patchEstadoPresupuesto] error:", error);
+    logger.error("patchEstadoPresupuesto", error);
     res.status(500).json({ message: "Error al actualizar el estado" });
   }
 };
@@ -49,6 +50,17 @@ export const getPresupuestoById = async (req, res) => {
     const presupuesto = await Presupuesto.findByPk(id);
     //compruebo que el presupuesto pertenezca a mi empresa antes de devolverlo
     if (!assertOwnsRecurso(req, res, presupuesto)) return;
+
+    //un operario solo puede ver el presupuesto de un pedido que tiene asignado (hoja de fabricacion)
+    if (req.user?.rol === "operario") {
+      const pedidoAsignado = await Pedido.findOne({
+        where: { presupuesto_id: presupuesto.id, operario_asignado_id: req.user.id },
+        attributes: ["id"],
+      });
+      if (!pedidoAsignado) {
+        return res.status(404).json({ message: "Recurso no encontrado" });
+      }
+    }
 
     //busco el cliente para mostrar su nombre en el detalle
     const cliente = await Cliente.findByPk(presupuesto.cliente_id, {
@@ -135,7 +147,7 @@ export const getPresupuestoById = async (req, res) => {
 
     res.status(200).json(resultado);
   } catch (error) {
-    console.error(error);
+    logger.error("getPresupuestoById", error);
     res.status(500).json({ message: "Error al obtener el presupuesto" });
   }
 };
@@ -154,7 +166,7 @@ export const getPresupuestos = async (req, res) => {
     //si no hay presupuestos devuelvo array vacio con 200 para que el frontend no falle
     res.status(200).json(presupuestos);
   } catch (error) {
-    console.error("[getPresupuestos] error:", error);
+    logger.error("getPresupuestos", error);
     res.status(500).json({ message: "Error al obtener los presupuestos" });
   }
 };
@@ -166,7 +178,6 @@ export const createPresupuesto = async (req, res) => {
   try {
     transaccion = await sequelize.transaction();
     const {
-      usuario_id,
       cliente_id,
       numero_presupuesto,
       estado,
@@ -186,6 +197,8 @@ export const createPresupuesto = async (req, res) => {
 
     //el empresa_id se coge del JWT no del body, asi nadie crea presupuestos en otra empresa
     const empresa_id = empresaIdEfectivo(req);
+    //el usuario que crea el presupuesto (auditoria) sale del JWT, no del body
+    const usuario_id = req.user?.id;
 
     //valido que esten los campos obligatorios
     if (!empresa_id || !cliente_id || !usuario_id || !numero_presupuesto) {

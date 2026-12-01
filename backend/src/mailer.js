@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { EMAIL_PASS, EMAIL_USER } from "./config.js";
+import { logger } from "./utils/logger.js";
 
 export const enviarEmailVerificacion = async (to, nombre, urlVerificacion) => {
   try {
@@ -9,9 +10,9 @@ export const enviarEmailVerificacion = async (to, nombre, urlVerificacion) => {
       subject: "Activa tu cuenta en CastilFac",
       html: htmlVerificacion(nombre, urlVerificacion),
     });
-    console.log("Email de verificación enviado:", info.messageId);
+    logger.info("enviarEmailVerificacion", { messageId: info.messageId });
   } catch (error) {
-    console.error("Error enviando email de verificación:", error);
+    logger.error("enviarEmailVerificacion", error);
   }
 };
 
@@ -111,9 +112,9 @@ export const enviarEmailRecuperacion = async (to, nombre, urlReset) => {
       subject: "Recupera tu contraseña en CastilFac",
       html: htmlRecuperacion(nombre, urlReset),
     });
-    console.log("Email de recuperación enviado:", info.messageId);
+    logger.info("enviarEmailRecuperacion", { messageId: info.messageId });
   } catch (error) {
-    console.error("Error enviando email de recuperación:", error);
+    logger.error("enviarEmailRecuperacion", error);
   }
 };
 
@@ -187,18 +188,16 @@ const htmlRecuperacion = (nombre, urlReset) => `
 `;
 
 export const enviarEmailActivacion = async (to, subject, htmlContent) => {
-  console.log(subject);
-
   try {
     const info = await transporter.sendMail({
       from: EMAIL_USER,
       to,
       subject,
-      html: htmlContent, // También puedes usar `text` en lugar de `html
+      html: htmlContent,
     });
 
-    console.log("Correo enviado: ", info.messageId);
+    logger.info("enviarEmailActivacion", { messageId: info.messageId });
   } catch (error) {
-    console.error("Error enviando correo:", error);
+    logger.error("enviarEmailActivacion", error);
   }
 };

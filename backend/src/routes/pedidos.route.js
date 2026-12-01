@@ -22,17 +22,23 @@ const router = Router();
 router.use(autenticarToken, checkSuscripcion);
 
 //las rutas especificas van ANTES que /pedidos/:id para que express no las capture como si fueran un id
+//roles que pueden gestionar pedidos a nivel de empresa (el operario solo ve y cierra los suyos)
+const SOLO_ADMIN = autorizarRol(["admin", "superadmin"]);
+
 router.get("/pedidos", autorizarRol(["superadmin"]), getPedidos); //listado global solo para superadmin
-router.get("/pedidos/finanzas/empresa/:id", getFinanzasByEmpresa);
-router.get("/pedidos/empresa/:id", getPedidosByEmpresa);
+router.get("/pedidos/finanzas/empresa/:id", SOLO_ADMIN, getFinanzasByEmpresa);
+router.get("/pedidos/empresa/:id", SOLO_ADMIN, getPedidosByEmpresa);
+//las dos rutas de operario las usa la UI del operario; el controller limita al operario a su propio id
 router.get("/pedidos/operario/:id", getPedidosByOperario);
-router.get("/pedidos/cliente/:id", getPedidosByCliente);
+router.get("/pedidos/cliente/:id", SOLO_ADMIN, getPedidosByCliente);
 router.get("/pedidos/historial/operario/:id", getPedidosHistorialByOperario);
+//el controller limita al operario a los pedidos que tiene asignados
 router.get("/pedidos/:id", getPedidoById);
-router.post("/pedidos", createPedido);
-router.get("/pedidos/presupuesto/:id", existePedidoDePresupuesto);
+router.post("/pedidos", SOLO_ADMIN, createPedido);
+router.get("/pedidos/presupuesto/:id", SOLO_ADMIN, existePedidoDePresupuesto);
+//la usa el operario; el controller limita al operario a sus pedidos asignados
 router.put("/pedidos/marcar-fabricado/:id", marcarComoFabricado);
-router.put("/pedidos/:id", updatePedido);
-router.delete("/pedidos/:id", deletePedido);
+router.put("/pedidos/:id", SOLO_ADMIN, updatePedido);
+router.delete("/pedidos/:id", SOLO_ADMIN, deletePedido);
 
 export { router as pedidosRoutes };

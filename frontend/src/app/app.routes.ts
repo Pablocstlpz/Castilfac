@@ -76,10 +76,6 @@ export const routes: Routes = [
       ),
   },
   {
-    path: 'team',
-    loadComponent: () => import('./components/enlaces-generales/team/team').then((m) => m.Team),
-  },
-  {
     path: 'login',
     loadComponent: () =>
       import('./components/login-iniciarsesion/login/login').then((m) => m.Login),

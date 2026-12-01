@@ -14,12 +14,9 @@ export const hashPassword = (passwordPlana) =>
 
 //TOKENS INTERNOS (reset_token y token_verificacion)
 //
-//antes guardaba el token en claro en la BD; si se filtraba podian usarlo directamente
-//ahora el cliente recibe el token plano por email pero en BD solo se guarda su sha256
+//el cliente recibe el token plano por email pero en BD solo se guarda su sha256
+//asi, si la BD se filtra, los tokens no se pueden usar directamente
 //sha256 es determinista y rapido, no hace falta salt porque los tokens son aleatorios largos
-//
-//importante: este cambio invalida los tokens antiguos que hubiera en la BD
-//los reset_token caducan en 1 hora igualmente, y los token_verificacion se pueden regenerar
 
 //funcion para hashear un token con sha256 antes de guardarlo en BD
 export const hashToken = (tokenPlano) =>

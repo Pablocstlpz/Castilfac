@@ -53,6 +53,13 @@ export const loginGoogle = async (req, res) => {
       return res.status(401).json({ message: "Token de Google inválido o expirado" });
     }
 
+    //solo acepto emails que Google tenga verificados (si no, alguien podria suplantar un correo ajeno)
+    if (payload.email_verified !== true) {
+      return res
+        .status(401)
+        .json({ message: "El correo de Google no está verificado" });
+    }
+
     const emailGoogle = payload.email;
 
     //busco el usuario por el email que devuelve google

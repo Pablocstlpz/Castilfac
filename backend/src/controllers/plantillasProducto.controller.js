@@ -1,15 +1,17 @@
 "use strict";
 import { PlantillaProducto } from "../models/plantillaProducto.model.js";
-import { assertEmpresaIdParam } from "../utils/tenant.js";
+import { assertEmpresaIdParam, esSuperadmin } from "../utils/tenant.js";
+import { logger } from "../utils/logger.js";
 
-//funcion para obtener todas las plantillas de producto (catalogo comun a todas las empresas)
+//funcion para obtener las plantillas de producto (la empresa del JWT; el superadmin las ve todas)
 export const getPlantillasProducto = async (req, res) => {
   try {
-    const plantillas = await PlantillaProducto.findAll();
+    const where = esSuperadmin(req) ? {} : { empresa_id: req.user.empresa_id };
+    const plantillas = await PlantillaProducto.findAll({ where });
     //si no hay plantillas devuelvo array vacio con 200 para que el frontend no falle
     res.status(200).json(plantillas);
   } catch (error) {
-    console.error("[getPlantillasProducto] error:", error);
+    logger.error("getPlantillasProducto", error);
     res.status(500).json({ message: "Error al obtener las plantillas" });
   }
 };
@@ -26,7 +28,7 @@ export const getPlantillaProductoPorIdEmpresa = async (req, res) => {
     });
     res.status(200).json(plantilla);
   } catch (error) {
-    console.error("[getPlantillaProductoPorIdEmpresa] error:", error);
+    logger.error("getPlantillaProductoPorIdEmpresa", error);
     res.status(500).json({ message: "Error al obtener la plantilla" });
   }
 };

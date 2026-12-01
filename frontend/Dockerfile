@@ -6,9 +6,11 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 
-# Copiamos el resto del codigo y generamos el dist en modo produccion
+# Configuracion de Angular a compilar: "production" (por defecto) o "docker"
+# (stack local de docker compose, API en http://localhost:3000)
+ARG BUILD_CONFIGURATION=production
 COPY . .
-RUN npm run build -- --configuration production
+RUN npm run build -- --configuration ${BUILD_CONFIGURATION}
 
 # Etapa 2: servidor de archivos (runtime) con nginx
 FROM nginx:alpine
@@ -17,8 +19,7 @@ FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Copiamos los archivos del build de Angular al document root de nginx
-# OJO: en angular.json el nombre del proyecto sigue siendo "ngproyecto",
-# por eso el path es /app/dist/ngproyecto/browser
+# El proyecto se llama "ngproyecto" en angular.json, de ahi la ruta del dist
 COPY --from=build /app/dist/ngproyecto/browser /usr/share/nginx/html
 
 EXPOSE 80

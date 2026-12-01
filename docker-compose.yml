@@ -1,32 +1,44 @@
-version: '3.8'
-
-# Todas las variables vienen del .env del stack (Portainer: "Environment variables"
-# o importar .env). Docker Compose sustituye ${NOMBRE} al desplegar.
+# Stack completo: MariaDB + API (Express) + frontend (Angular servido con nginx).
+# Las variables se leen del fichero .env de la raiz (ver .env.example).
+#
+#   cp .env.example .env
+#   docker compose up -d --build
 
 services:
   mariadb:
     image: mariadb:10.11
     container_name: castilfac_db
-    restart: always
+    restart: unless-stopped
     environment:
       MARIADB_ROOT_PASSWORD: ${DB_PASSWORD}
       MARIADB_DATABASE: ${DB_DATABASE}
+      # Solo se aplican al inicializar un volumen vacio (primer arranque)
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
     volumes:
       - castilfac_data:/var/lib/mysql
-      - /DATA:/DATA
+    healthcheck:
+      # mariadb-admin ping devuelve 0 en cuanto el servidor acepta conexiones
+      test: ["CMD", "mariadb-admin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
   backend:
     build: ./backend
     container_name: castilfac_api
-    restart: always
+    restart: unless-stopped
     ports:
       - "${BACKEND_PORT:-3000}:3000"
     environment:
       PORT: 3000
       DB_HOST: mariadb
+      DB_PORT: 3306
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_DATABASE: ${DB_DATABASE}
+      DB_SYNC: ${DB_SYNC:-false}
       URL: ${URL}
       FRONTEND_URL: ${FRONTEND_URL}
       SECRET_KEY: ${SECRET_KEY}
@@ -36,13 +48,19 @@ services:
       EMAIL_PASS: ${EMAIL_PASS}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      DEMO_EMAILS: ${DEMO_EMAILS:-admin@demo.com,operario@demo.com}
     depends_on:
-      - mariadb
+      mariadb:
+        condition: service_healthy
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        # "docker" en local (API en localhost:3000); "production" por defecto
+        BUILD_CONFIGURATION: ${FRONTEND_BUILD_CONFIGURATION:-production}
     container_name: castilfac_web
-    restart: always
+    restart: unless-stopped
     ports:
       - "${FRONTEND_PORT:-8080}:80"
     depends_on:

@@ -1,4 +1,5 @@
 import { Empresa } from '../models/empresa.model.js';
+import { logger } from "../utils/logger.js";
 
 //middleware que comprueba si la empresa del usuario autenticado tiene suscripcion activa
 //requiere que autenticarToken se ejecute antes para tener req.user.empresa_id
@@ -47,7 +48,7 @@ export const checkSuscripcion = async (req, res, next) => {
     next();
   } catch (error) {
     //error real del servidor -> NO dejamos pasar (cerramos el fail-open)
-    console.error("[checkSuscripcion] error:", error);
+    logger.error("checkSuscripcion", error);
     return res.status(500).json({ message: "Error al verificar la suscripción" });
   }
 };

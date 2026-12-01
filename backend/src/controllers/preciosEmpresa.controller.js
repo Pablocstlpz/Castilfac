@@ -7,6 +7,7 @@ import {
   assertEmpresaIdParam,
   empresaIdEfectivo,
 } from "../utils/tenant.js";
+import { logger } from "../utils/logger.js";
 
 //funcion para obtener todos los precios de empresa por su empresa_id
 export const getPrecioEmpresa = async (req, res) => {
@@ -24,7 +25,7 @@ export const getPrecioEmpresa = async (req, res) => {
     //si no hay precios devuelvo array vacio con 200 para que el frontend no falle
     res.status(200).json(precio);
   } catch (error) {
-    console.error("[getPrecioEmpresa] error:", error);
+    logger.error("getPrecioEmpresa", error);
     res.status(500).json({ message: "Error al obtener los precios" });
   }
 };
@@ -35,7 +36,9 @@ export const actualizarPrecioPvp = async (req, res) => {
   let transaccion;
   try {
     transaccion = await sequelize.transaction();
-    const { material_id, usuario_id, nuevo_precio } = req.body;
+    const { material_id, nuevo_precio } = req.body;
+    //el usuario que cambia el precio (auditoria) sale del JWT, no del body
+    const usuario_id = req.user?.id;
 
     //el empresa_id se coge del JWT, no del body
     //asi un body manipulado no puede actualizar precios de otra empresa
@@ -54,6 +57,20 @@ export const actualizarPrecioPvp = async (req, res) => {
         message:
           "Faltan campos obligatorios: material_id, empresa_id, usuario_id, nuevo_precio",
       });
+    }
+
+    //el nuevo precio debe ser un numero finito >= 0
+    const precioNumerico = Number(nuevo_precio);
+    if (
+      typeof nuevo_precio === "boolean" ||
+      String(nuevo_precio).trim() === "" ||
+      !Number.isFinite(precioNumerico) ||
+      precioNumerico < 0
+    ) {
+      await transaccion.rollback();
+      return res
+        .status(400)
+        .json({ message: "nuevo_precio debe ser un numero mayor o igual que 0" });
     }
 
     //busco si ya existe un precio para este material en esta empresa
@@ -124,7 +141,7 @@ export const actualizarPrecioPvp = async (req, res) => {
   } catch (error) {
     //si algo falla hago rollback para no dejar datos inconsistentes
     if (transaccion) await transaccion.rollback();
-    console.error("Error al actualizar precio PVP empresa:", error);
+    logger.error("actualizarPrecioEmpresa", error);
     return res
       .status(500)
       .json({ message: "Error al actualizar el precio PVP empresa" });

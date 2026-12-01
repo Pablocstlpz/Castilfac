@@ -1,59 +1,62 @@
-# Frontend
+# CastilFac · Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.1.4.
+Cliente web de CastilFac, una aplicación de presupuestos, pedidos y facturación para talleres de carpintería metálica, aluminio y cristal. Es un proyecto de demostración (TFG de Grado Superior DAW, 2026). Para la descripción completa del proyecto, la arquitectura y el backend, consulta el [README principal](../README.md).
 
-## Development server
+## Stack
 
-To start a local development server, run:
+- Angular 21, componentes standalone, rutas con carga perezosa (`loadComponent`) y signals en los componentes.
+- Angular Material (componentes y tema en `src/material-theme.scss`) y Tailwind CSS 4 (`src/styles.css`).
+- Internacionalización con `@ngx-translate` (español e inglés): `public/i18n/es.json` y `public/i18n/en.json`.
+- Autenticación con interceptor JWT (access y refresh token) y guards por rol y suscripción.
+- Informes PDF con jsPDF, avisos con SweetAlert2 e iconos con Font Awesome.
+- Build de navegador (SPA) servida con nginx (`Dockerfile`, `nginx.conf`).
 
-```bash
-ng serve
-```
+## Ejecutar en local
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Requisitos: Node.js 22 o superior (el `Dockerfile` usa Node 24) y la API del backend en marcha.
 
 ```bash
-ng generate --help
+npm ci
+npm start        # http://localhost:4200
 ```
 
-## Building
+La URL de la API se define en `src/environments/`:
 
-To build the project run:
+- `environment.development.ts`: lo usa `npm start` (`apiUrl: http://localhost:3000/api`).
+- `environment.ts`: lo usa el build de producción (`fileReplacements` en `angular.json`).
+
+Ambos incluyen `demoEmails`, las cuentas de demostración que no se pueden editar ni borrar desde la gestión de personal.
+
+## Build y pruebas
 
 ```bash
-ng build
+npm run build -- --configuration production   # salida en dist/ngproyecto/browser
+npm test
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Estructura
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
 ```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
+src/
+├── app/
+│   ├── components/
+│   │   ├── enlaces-generales/   # páginas públicas: welcome, features, planes, contacto, legales...
+│   │   ├── partes-html/         # cabecera, footer y spinner compartidos
+│   │   ├── login-iniciarsesion/ registro-creacion/ restablecer-password/ registro-verificacion/
+│   │   ├── inicioadmin/         # panel admin: clientes, presupuestos, pedidos, catálogo, finanzas, personal
+│   │   ├── iniciooperario/      # panel del operario
+│   │   ├── iniciosuperadmin/    # panel de superadmin
+│   │   ├── stripe-pagos/ nopermitir/ sesioncerrada/ verificacion-perfil/
+│   ├── services/                # acceso a la API (HTTP), autenticación, PDF, idioma
+│   ├── interfaces/              # modelos TypeScript
+│   ├── guards/                  # auth, rol y suscripción
+│   ├── interceptors/            # JWT y refresco de token
+│   ├── shared/                  # utilidades (regex de validación)
+│   ├── app.routes.ts            # rutas
+│   └── app.config.ts
+├── environments/                # configuración por entorno
+└── main.ts, styles.css, material-theme.scss
+public/
+├── i18n/                        # traducciones es.json / en.json
+└── img/                         # logo
 ```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

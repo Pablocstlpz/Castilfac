@@ -1,12 +1,10 @@
 //asociaciones Sequelize centralizadas en un solo archivo
-//hasta ahora cada relacion empresa/usuario/cliente/pedido/etc se resolvia con findByPk manuales en los controllers
 //declarando las relaciones aqui consigo:
-//   - poder usar `include: [Empresa]` en queries futuras sin tocar mas
+//   - poder usar `include: [Empresa]` en las queries
 //   - tener una unica fuente de verdad de las FK
 //   - documentar la topologia del modelo de datos
 //
-//IMPORTANTE: no uso alias `as:` en ninguna asociacion porque eso obligaria a renombrar las consultas existentes
-//al dejar el nombre por defecto, sequelize usa el nombre del modelo y las queries actuales siguen funcionando
+//IMPORTANTE: no uso alias `as:` en ninguna asociacion, asi que sequelize usa el nombre del modelo por defecto
 
 import { Empresa } from "./empresa.model.js";
 import { Usuario } from "./usuario.model.js";
