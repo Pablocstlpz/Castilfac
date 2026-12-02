@@ -40,8 +40,8 @@ Cada empresa paga su suscripción con **Stripe** (con 14 días de prueba) y sus 
 
 | Rol | Email | Contraseña |
 |---|---|---|
-| Administrador | `admin@demo.com` | `<!-- TODO -->` |
-| Operario | `operario@demo.com` | `<!-- TODO -->` |
+| Administrador | `admin@demo.com` | `Demo1234!` |
+| Operario | `operario@demo.com` | `Demo1234!` |
 
 Entra en [castilfac.pablosrv.com](https://castilfac.pablosrv.com) con cualquiera de estas cuentas. Están protegidas: no se pueden editar, borrar ni recuperar su contraseña.
 
