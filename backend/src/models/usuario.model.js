@@ -14,7 +14,7 @@ export const Usuario = sequelize.define(
       allowNull: false,
     },
     nombre: {
-      //BD: varchar(100), si pongo mas grande MariaDB rompe los inserts >100
+      //BD: varchar(100); el modelo usa el mismo limite que la columna
       type: DataTypes.STRING(100),
       allowNull: false,
     },
@@ -36,7 +36,7 @@ export const Usuario = sequelize.define(
       defaultValue: 'operario',
     },
     activo: {
-      //la columna existia en BD pero faltaba en el modelo, sin esto sequelize la ignora
+      //permite desactivar un usuario sin borrarlo
       type: DataTypes.BOOLEAN,
       allowNull: true,
       defaultValue: true,

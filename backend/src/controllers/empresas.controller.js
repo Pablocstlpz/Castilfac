@@ -25,7 +25,7 @@ export const getEmpresas = async (req, res) => {
     //devuelvo las empresas
     res.status(200).json(empresas);
   } catch (error) {
-    //muestro el error por consola
+    //registro el error en el log del servidor
     logger.error("getEmpresas", error);
     //devuelvo un mensaje de error
     res.status(500).json({ message: "Error al obtener las empresas" });
@@ -56,7 +56,7 @@ export const getEmpresa = async (req, res) => {
     //devuelvo la empresa
     res.status(200).json(empresa);
   } catch (error) {
-    //muestro el error por consola
+    //registro el error en el log del servidor
     logger.error("getEmpresa", error);
     //devuelvo un mensaje de error
     res.status(500).json({ message: "Error al obtener la empresa" });
@@ -86,7 +86,7 @@ export const getEmpresaByNif = async (req, res) => {
     //endpoint publico: solo digo si existe, nunca devuelvo los datos de la empresa
     res.status(200).json({ existe: !!empresa });
   } catch (error) {
-    //muestro el error por consola
+    //registro el error en el log del servidor
     logger.error("getEmpresaByNif", error);
     //devuelvo un mensaje de error
     res.status(500).json({ message: "Error al obtener la empresa por NIF" });
@@ -214,7 +214,7 @@ export const createEmpresa = async (req, res) => {
     //devuelvo la empresa creada
     res.status(200).json(empresa);
   } catch (error) {
-    //muestro el error por consola
+    //registro el error en el log del servidor
     logger.error("createEmpresa", error);
     //devuelvo un mensaje de error
     res.status(500).json({ message: "Error al crear la empresa" });
@@ -334,7 +334,7 @@ export const updateEmpresa = async (req, res) => {
     //devuelvo la empresa actualizada
     res.status(200).json(empresaActualizada);
   } catch (error) {
-    //muestro el error por consola
+    //registro el error en el log del servidor
     logger.error("updateEmpresa", error);
     //devuelvo un mensaje de error
     res.status(500).json({ message: "Error al actualizar la empresa" });
@@ -365,7 +365,7 @@ export const deleteEmpresa = async (req, res) => {
     //devuelvo un mensaje de exito
     res.status(200).json({ message: "Empresa eliminada correctamente" });
   } catch (error) {
-    //muestro el error por consola
+    //registro el error en el log del servidor
     logger.error("deleteEmpresa", error);
     //devuelvo un mensaje de error
     res.status(500).json({ message: "Error al eliminar la empresa" });
@@ -397,7 +397,7 @@ export const deleteEmpresaCorreo = async (req, res) => {
     //devuelvo un mensaje de exito
     res.status(200).json({ message: "Empresa eliminada correctamente" });
   } catch (error) {
-    //muestro el error por consola
+    //registro el error en el log del servidor
     logger.error("deleteEmpresaCorreo", error);
     //devuelvo un mensaje de error
     res

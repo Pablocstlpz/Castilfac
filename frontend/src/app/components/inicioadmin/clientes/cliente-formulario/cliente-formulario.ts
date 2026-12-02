@@ -93,7 +93,7 @@ export class ClienteFormulario {
     });
   }
 
-  /**getter's */
+  //getters
   get nombre_empresa_o_particular() {
     return this.clienteForm.get('nombre_empresa_o_particular') as FormControl;
   }

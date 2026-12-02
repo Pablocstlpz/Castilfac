@@ -13,7 +13,7 @@ export const Cliente = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
     },
-    //BD: varchar(150), si pongo mas grande MariaDB rompe los inserts >150
+    //BD: varchar(150); el modelo usa el mismo limite que la columna
     nombre_empresa_o_particular: {
       type: DataTypes.STRING(150),
       allowNull: false,
@@ -35,8 +35,7 @@ export const Cliente = sequelize.define(
       type: DataTypes.TEXT,
       allowNull: true,
     },
-    //las 3 columnas siguientes existian en BD pero faltaban en el modelo
-    //sin ellas sequelize las ignoraba en INSERT/UPDATE y nunca se persistia la direccion completa
+    //direccion completa del cliente (codigo postal, ciudad y provincia)
     codigo_postal: {
       type: DataTypes.STRING(10),
       allowNull: true,
@@ -60,7 +59,7 @@ export const Cliente = sequelize.define(
       defaultValue: 0.0,
     },
     notas: {
-      //columna que existia en BD pero no en el modelo
+      //notas internas sobre el cliente
       type: DataTypes.TEXT,
       allowNull: true,
     },

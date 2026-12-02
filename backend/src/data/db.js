@@ -4,7 +4,7 @@ import { DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_USER } from "../config.j
 
 export const sequelize = new Sequelize(DB_DATABASE, DB_USER, DB_PASSWORD, {
   host: DB_HOST,
-  //sin esto DB_PORT se ignoraba y siempre se conectaba al 3306
+  //puerto configurable con DB_PORT (3306 por defecto)
   port: DB_PORT ? Number(DB_PORT) : 3306,
   dialect: "mysql",
   //opciones que se pasan directamente al driver mysql2.

@@ -128,7 +128,7 @@ export class Registro {
     });
   }
 
-  /**getter's */
+  //getters
   //getters de la empresa
   get nombre_comercial() {
     return this.userForm.get('nombre_comercial') as FormControl;

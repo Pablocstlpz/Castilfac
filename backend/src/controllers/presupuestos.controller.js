@@ -441,7 +441,7 @@ export const updatePresupuesto = async (req, res) => {
 
         if (el.materiales_desglose && el.materiales_desglose.length > 0) {
           for (const mat of el.materiales_desglose) {
-            //si el item viene mal formado lo salto para no petar el insert
+            //si el item viene mal formado lo salto para que no falle el insert
             if (!mat.material_id) continue;
 
             await ElementoMaterial.create(

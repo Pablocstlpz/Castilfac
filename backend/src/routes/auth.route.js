@@ -6,7 +6,7 @@ import { loginRateLimit } from "../middlewares/rateLimit.middleware.js";
 
 const router = Router();
 
-//login con google: rate-limit igual que /usuarios/login (5 intentos cada 15 min por IP)
+//login con google: rate-limit igual que /usuarios/login (20 intentos cada 15 min por IP)
 router.post("/auth/google", loginRateLimit, loginGoogle);
 
 //POST /auth/refresh -> intercambia un refresh token valido por una nueva pareja { accessToken, refreshToken }

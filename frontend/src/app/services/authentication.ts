@@ -26,9 +26,9 @@ export class Authentication {
 
   // Guarda la sesion completa devuelta por el backend.
   // Acepta dos formatos:
-  //   { accessToken, refreshToken, usuario }  (login/loginGoogle, Bloque 6)
-  //   { accessToken, usuario }                (compatibilidad con bloques 1-5)
-  //   usuario plano                           (legacy)
+  //   { accessToken, refreshToken, usuario }  (login y login con Google)
+  //   { accessToken, usuario }                (sesion sin refresh token)
+  //   usuario plano                           (formato antiguo)
   guardarSesion(payload: { accessToken?: string; refreshToken?: string; usuario?: any } | any): void {
     const storage = this.safeStorage();
     if (!storage) return;

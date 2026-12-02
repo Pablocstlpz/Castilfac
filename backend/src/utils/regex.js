@@ -29,7 +29,7 @@ export const REGEX_PASSWORD_FUERTE = /^(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$/;
 export const TIPOS_CLIENTE = ["particular", "empresa", "vip", "mayorista"];
 
 //limites de longitud para validators y controllers
-//cada valor cuadra con la columna real de la BD para que el backend no rechaze inserts que MariaDB acepta
+//cada valor cuadra con la columna real de la BD para que el backend no rechace inserts que MariaDB acepta
 export const LIMITES = Object.freeze({
   EMAIL_MAX: 100,           //BD: varchar(100)
   NOMBRE_COMERCIAL_MAX: 200, //BD: varchar(200)

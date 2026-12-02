@@ -5,12 +5,12 @@ export const getCategorias = async (req, res) => {
   try {
     const categorias = await Categoria.findAll();
 
-    //valido que no haya ninguna categoria
+    //si no hay categorias devuelvo 404
     if (categorias.length === 0) {
       return res.status(404).json({ message: "No se encontraron categorias" });
     }
 
-    // Si todo va bien, devuelvo las categorias
+    //si todo va bien, devuelvo las categorias
     res.status(200).json(categorias);
   } catch (error) {
     res.status(500).json({ message: "Error al obtener las categorías" });
@@ -24,7 +24,7 @@ export const getCategoria = async (req, res) => {
     //busco en la tabla por este id
     const categoria = await Categoria.findByPk(idCategoria);
 
-    //valido que no sea 0
+    //si no existe devuelvo 404
     if (!categoria) {
       return res.status(404).json({ message: "No se encontro la categoria" });
     }

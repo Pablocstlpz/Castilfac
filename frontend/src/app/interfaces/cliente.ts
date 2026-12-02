@@ -2,7 +2,7 @@ export interface Cliente {
   id: number;
   empresa_id: number;
   nombre_empresa_o_particular: string;
-  nif_cif?: string; // El '?' significa que puede ser undefined/null
+  nif_cif?: string;
   telefono?: string;
   email?: string;
   tipo_cliente: 'particular' | 'empresa' | 'vip' | 'mayorista';

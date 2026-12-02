@@ -6,22 +6,14 @@ import { catchError } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 /**
- * BaseHttpService.
- *
- * Centraliza tres cosas que estaban duplicadas en cada uno de los ~15 servicios:
+ * BaseHttpService: base de todos los servicios que llaman a la API.
+ * Centraliza tres cosas:
  *   1. La URL base (`environment.apiUrl`).
- *   2. El handleError que mapea HttpErrorResponse a Error con el `message`
- *      legible del backend.
+ *   2. El handleError que convierte un HttpErrorResponse en un Error con el
+ *      `message` legible que devuelve el backend.
  *   3. Los verbos http (get/post/put/patch/delete) con tipado generico.
- *
- * El Authorization: Bearer se lo inyecta el authInterceptor (Bloque 1), por lo
- * que no necesitamos seguir pasando httpOptions con headers manuales.
- *
- * Como migrar un servicio existente:
- *   1. `extends BaseHttpService`.
- *   2. Borra el `private URL = environment.apiUrl;` y los `httpOptions`.
- *   3. Sustituye `this.http.get<X>(`${this.URL}/foo`)` por `this.get<X>('/foo')`.
- *   4. Borra el `handleError` privado del servicio.
+ * La cabecera Authorization: Bearer la añade el authInterceptor, asi que los
+ * servicios no necesitan cabeceras manuales.
  */
 @Injectable({ providedIn: 'root' })
 export class BaseHttpService {

@@ -50,7 +50,6 @@ export class InicioSuperadmin implements OnInit {
   private snackBar = inject(MatSnackBar);
   private translate = inject(TranslateService);
   //URL base del backend, leida del environment para que funcione en dev y produccion
-  //(antes estaba hardcodeada a localhost, lo que rompia el panel superadmin en produccion)
   private apiUrl = environment.apiUrl;
 
   //listado completo de empresas que llega del backend

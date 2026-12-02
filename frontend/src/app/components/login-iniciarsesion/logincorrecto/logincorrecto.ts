@@ -21,7 +21,7 @@ export class Logincorrecto {
 
   //al cargar la pagina
   ngOnInit(): void {
-    //compruebo a traves de la funcion para reutilizar que cree
+    //compruebo la sesion y la suscripcion con el servicio compartido y redirijo segun el rol
     this.comprobarUsuarioEmpresa.comprobarUsuarioEmpresa();
   }
 

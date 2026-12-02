@@ -92,7 +92,7 @@ const htmlVerificacion = (nombre, urlVerificacion) => `
 `;
 
 const transporter = nodemailer.createTransport({
-  service: "gmail", // Puedes usar otro servicio como Outlook, Yahoo, etc.
+  service: "gmail",
   auth: {
     user: EMAIL_USER,
     pass: EMAIL_PASS,

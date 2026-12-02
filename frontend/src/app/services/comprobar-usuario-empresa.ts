@@ -13,7 +13,7 @@ export class ComprobarUsuarioEmpresa {
   private router = inject(Router);
   private empresasServices = inject(EmpresasServices);
 
-  // funcion que usare repetgidas veces, asi no repito codigo
+  // comprobacion de sesion y suscripcion que reutilizan varias pantallas; redirige segun el rol
   comprobarUsuarioEmpresa(): void {
     const usuario: Usuario | null = this.auth.obtenerUsuarioSesion();
 

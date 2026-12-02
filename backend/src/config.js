@@ -56,7 +56,7 @@ const VARIABLES_REQUERIDAS = [
 ];
 
 //funcion para validar que el .env tiene todo lo necesario antes de arrancar
-//si falta algo me sale por consola y mato el proceso para no levantar a medias
+//si falta algo lo indico en el log y termino el proceso para no arrancar a medias
 export const validarConfig = () => {
   const faltan = VARIABLES_REQUERIDAS.filter((k) => !process.env[k]);
   if (faltan.length) {

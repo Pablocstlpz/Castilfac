@@ -18,7 +18,7 @@ export const loginRateLimit = rateLimit({
 });
 
 //limitador para recuperacion y restablecimiento de password -> 3 solicitudes por hora por IP
-//asi evito que alguien me llene de emails un buzon spameando "olvide mi contraseña"
+//evita que se use para inundar de correos un buzon ajeno con peticiones de "olvide mi contraseña"
 export const passwordResetRateLimit = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 3,

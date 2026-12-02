@@ -68,7 +68,7 @@ export class Login implements AfterViewInit {
     });
   }
 
-  /**getter's */
+  //getters
   get emailUsuario() {
     return this.userForm.get('emailUsuario') as FormControl;
   }
@@ -170,7 +170,7 @@ export class Login implements AfterViewInit {
     );
 
     setTimeout(() => {
-      //si es rate limit vuelvo al login; si es otro error voy a la pantalla de loginfallido como hasta ahora
+      //si es rate limit vuelvo al login; si es otro error voy a la pantalla de loginfallido
       this.router.navigate([esRateLimit ? '/login' : '/loginfallido']);
     }, 700);
   }

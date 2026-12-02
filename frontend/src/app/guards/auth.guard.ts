@@ -9,7 +9,7 @@ export const authGuard: CanActivateFn = () => {
   // obtengo el usuario de la sesion
   const usuario = auth.obtenerUsuarioSesion();
 
-  // si no hay usuario rediriggo al login
+  // si no hay usuario redirijo al login
   if (!usuario) {
     return router.createUrlTree(['/login']);
   }

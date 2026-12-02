@@ -9,12 +9,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
-// Interfaces (Separadas como me has indicado)
+// Interfaces
 import { Material } from '../../../../interfaces/material';
 import { HistorialPrecioBase } from '../../../../interfaces/historial-precio-base';
 import { HistorialPrecioEmpresa } from '../../../../interfaces/historial-precio-empresa';
 
-// Servicios (Inyectamos los tres por separado con sus nombres exactos)
+// Servicios
 import { Materiales } from '../../../../services/materiales';
 import { HistorialPreciosEmpresa } from '../../../../services/historial-precios-empresa';
 import { HistorialPreciosBase } from '../../../../services/historial-precios-base';
@@ -38,7 +38,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
   styleUrl: './historial-precio.css',
 })
 export class HistorialPrecio {
-  // --- INYECCIÓN DE DEPENDENCIAS ---
+  // --- Dependencias ---
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private location = inject(Location);
@@ -46,17 +46,17 @@ export class HistorialPrecio {
   private snackBar = inject(MatSnackBar);
   private translate = inject(TranslateService);
 
-  // Inyección de tus servicios
+  // Servicios de datos del historial
   private materialesService = inject(Materiales);
   private historialEmpresaService = inject(HistorialPreciosEmpresa);
   private historialBaseService = inject(HistorialPreciosBase);
   private usuariosService = inject(UsuariosServices);
 
-  // --- ESTADO DEL COMPONENTE (SIGNALS) ---
+  // --- Estado del componente (signals) ---
   // Guardamos el material completo que descargamos de la base de datos
   public materialEncontrado = signal<Material | null>(null);
 
-  // Listas de historiales usando tus interfaces específicas
+  // Historiales de precios de la empresa y del coste base
   public historialEmpresa = signal<HistorialPrecioEmpresa[]>([]);
   public historialBase = signal<HistorialPrecioBase[]>([]);
   public nombresUsuarios = signal<Record<number, string>>({});
@@ -161,7 +161,7 @@ export class HistorialPrecio {
     }
   }
 
-  // --- LÓGICA DE CARGA DE DATOS EN CASCADA ---
+  // --- Carga de datos en cascada ---
   cargarDatosCompletos(idMaterial: number, idEmpresa: number): void {
     this.estaCargando.set(true);
 
@@ -182,7 +182,7 @@ export class HistorialPrecio {
                   new Date(a.fecha_registro ?? 0).getTime(),
               );
 
-            // Guardamos el array tipado con tu interfaz
+            // Guardamos el historial recibido
             this.historialEmpresa.set(historialEmp);
             this.cargarNombresUsuarios(historialEmp.map((item) => item.usuario_id));
 
@@ -198,7 +198,7 @@ export class HistorialPrecio {
                       new Date(a.fecha_registro ?? 0).getTime(),
                   );
 
-                // Guardamos el array tipado con tu interfaz
+                // Guardamos el historial recibido
                 this.historialBase.set(historialBs);
                 this.cargarNombresUsuarios(historialBs.map((item) => item.usuario_admin_id));
 
@@ -242,7 +242,7 @@ export class HistorialPrecio {
     });
   }
 
-  // --- MÉTODOS AUXILIARES ---
+  // --- Métodos auxiliares ---
 
   volver(): void {
     this.location.back();

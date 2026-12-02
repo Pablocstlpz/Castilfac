@@ -134,7 +134,7 @@ export class FormularioUsuario {
     });
   }
 
-  /**getter's */
+  //getters
   get nombre() {
     return this.userForm.get('nombre') as FormControl;
   }

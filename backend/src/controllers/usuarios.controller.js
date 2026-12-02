@@ -27,7 +27,7 @@ const MENSAJE_PASSWORD_FUERTE =
   "La contraseña debe tener al menos 8 caracteres, una mayúscula, números y un carácter especial";
 
 //estas cuentas las comparten todos los testers, asi que tambien las bloqueo aqui
-//por si alguien se intenta saltar el guard del frontend tirando peticiones a pelo
+//por si alguien se intenta saltar el guard del frontend enviando peticiones directamente a la API
 //la lista de cuentas demo se configura en config.js (variable DEMO_EMAILS)
 
 export const getUsuarios = async (req, res) => {
@@ -44,7 +44,7 @@ export const getUsuarios = async (req, res) => {
     //si hay usuarios, los devuelvo
     res.status(200).json(usuarios);
   } catch (error) {
-    //muestro el error por consola, ya que el error me lo dira en la terminal en la que tengo desplegado el backend
+    //registro el error en el log del servidor
     logger.error("getUsuarios", error);
     //devuelvo un mensaje de error al usuario si hay algun error
     res.status(500).json({ message: "Error al obtener los usuarios" });
@@ -75,7 +75,7 @@ export const getUsuario = async (req, res) => {
     //si se encuentra el usuario, lo devuelvo
     res.status(200).json(usuario);
   } catch (error) {
-    //muestro el error por consola, ya que el error me lo dira en la terminal en la que tengo desplegado el backend
+    //registro el error en el log del servidor
     logger.error("getUsuario", error);
     //devuelvo un mensaje de error al usuario si hay algun error
     res.status(500).json({ message: "Error al obtener el usuario" });
@@ -84,7 +84,7 @@ export const getUsuario = async (req, res) => {
 
 export const getUsuarioPorEmpresa = async (req, res) => {
   try {
-    //recojo el id de la empresa que se pasa por la URL (SE QUE SE LLAMA ASI PORQUE LO DEFINO EN LA RUTA DE BACKEND)
+    //recojo el id de la empresa de la URL (parametro :empresa_id de la ruta)
     const { empresa_id } = req.params;
 
     //el empresa_id de la URL debe coincidir con el del JWT (salvo superadmin)
@@ -112,7 +112,7 @@ export const getUsuarioPorEmpresa = async (req, res) => {
     //si hay usuarios, los devuelvo
     res.status(200).json(usuario);
   } catch (error) {
-    //muestro el error por consola, ya que el error me lo dira en la terminal en la que tengo desplegado el backend
+    //registro el error en el log del servidor
     logger.error("getUsuarioPorEmpresa", error);
     //devuelvo un mensaje de error al usuario si hay algun error
     res
@@ -156,7 +156,7 @@ export const createUsuario = async (req, res) => {
       return res.status(400).json({ message: "El email ya esta registrado" });
     }
 
-    //valido que el email no este registrado en la empresa
+    //valido que el email no lo use ninguna empresa
     const existeEmpresa = await Empresa.findOne({
       where: { email: email },
     });
@@ -185,7 +185,7 @@ export const createUsuario = async (req, res) => {
       .status(200)
       .json({ message: "Usuario creado correctamente", usuario: usuario });
   } catch (error) {
-    //muestro el error por consola, ya que el error me lo dira en la terminal en la que tengo desplegado el backend
+    //registro el error en el log del servidor
     logger.error("createUsuario", error);
     //devuelvo un mensaje de error al usuario si hay algun error
     res.status(500).json({ message: "Error al crear el usuario" });
@@ -224,8 +224,7 @@ export const updateUsuario = async (req, res) => {
       ? req.body.empresa_id
       : usuarioExiste.empresa_id;
 
-    //esto me ha ayudado la ia, ya que si no siempre me fallaba porque el email es el mismo y no se actualizaba
-    // comprobar que el email no está usado por OTRO usuario distinto
+    //compruebo que el email no lo use OTRO usuario: excluyo al propio para que pueda guardar sin cambiar su email
     const existeUsuario = await Usuario.findOne({
       where: {
         email,
@@ -233,12 +232,11 @@ export const updateUsuario = async (req, res) => {
       },
     });
 
-    //valido que el email no este registrado en la empresa
+    //valido que el email no lo use ninguna empresa
     const existeEmpresa = await Empresa.findOne({
       where: { email: email },
     });
 
-    //valido que el email no este registrado en la empresa
     if (existeEmpresa) {
       return res
         .status(400)
@@ -348,7 +346,7 @@ export const updateUsuario = async (req, res) => {
       .status(200)
       .json({ message: "Usuario actualizado correctamente", usuario: usuario });
   } catch (error) {
-    //muestro el error por consola, ya que el error me lo dira en la terminal en la que tengo desplegado el backend
+    //registro el error en el log del servidor
     logger.error("updateUsuario", error);
     //devuelvo un mensaje de error al usuario si hay algun error
     res.status(500).json({ message: "Error al actualizar el usuario" });
@@ -425,7 +423,7 @@ export const deleteUsuario = async (req, res) => {
     //devuelvo un mensaje de exito
     res.status(200).json({ message: "Usuario eliminado correctamente" });
   } catch (error) {
-    //muestro el error por consola, ya que el error me lo dira en la terminal en la que tengo desplegado el backend
+    //registro el error en el log del servidor
     logger.error("deleteUsuario", error);
     //devuelvo un mensaje de error al usuario si hay algun error
     res.status(500).json({ message: "Error al eliminar el usuario" });
@@ -482,7 +480,7 @@ export const deleteUsuarioCorreo = async (req, res) => {
     //devuelvo un mensaje de exito
     res.status(200).json({ message: "Usuario eliminado correctamente" });
   } catch (error) {
-    //muestro el error por consola, ya que el error me lo dira en la terminal en la que tengo desplegado el backend
+    //registro el error en el log del servidor
     logger.error("deleteUsuarioCorreo", error);
     //devuelvo un mensaje de error
     res
@@ -530,7 +528,7 @@ export const solicitarRecuperacion = async (req, res) => {
     //devuelvo el mismo mensaje independientemente de si el usuario existe o no
     res.status(200).json({ message: "Si el email está registrado, recibirás un correo en breve." });
   } catch (error) {
-    //muestro el error por consola, ya que el error me lo dira en la terminal en la que tengo desplegado el backend
+    //registro el error en el log del servidor
     logger.error("solicitarRecuperacion", error);
     //devuelvo un mensaje de error al usuario si hay algun error
     res.status(500).json({ message: "Error al procesar la solicitud de recuperación de contraseña" });
@@ -573,7 +571,7 @@ export const restablecerPassword = async (req, res) => {
     //devuelvo un mensaje de exito
     res.status(200).json({ message: "Contraseña actualizada correctamente" });
   } catch (error) {
-    //muestro el error por consola, ya que el error me lo dira en la terminal en la que tengo desplegado el backend
+    //registro el error en el log del servidor
     logger.error("restablecerPassword", error);
     //devuelvo un mensaje de error al usuario si hay algun error
     res.status(500).json({ message: "Error al restablecer la contraseña" });
@@ -618,7 +616,7 @@ export const getUsuarioCorreoContraseña = async (req, res) => {
     const tokens = emitirTokens(usuario);
     res.status(200).json({ ...tokens, usuario });
   } catch (error) {
-    //muestro el error por consola, ya que el error me lo dira en la terminal en la que tengo desplegado el backend
+    //registro el error en el log del servidor
     logger.error("getUsuarioCorreoContraseña", error);
     //devuelvo un mensaje de error
     res

@@ -28,7 +28,7 @@ export const obtenerHistorialPreciosBase = async (req, res) => {
         //si hay datos, envio el resultado como JSON
         return res.status(200).json(historialPreciosBase);
     } catch (error) {
-        //muestro el error por consola, ya que el error me lo dira en la terminal en la que tengo desplegado el backend
+        //registro el error en el log del servidor
         logger.error("obtenerHistorialPreciosBase", error);
         //devuelvo un mensaje de error al usuario si hay algun error
         return res.status(500).json({ error: "Error al obtener historial de precios base" });

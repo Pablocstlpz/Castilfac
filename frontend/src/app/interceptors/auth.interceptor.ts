@@ -40,7 +40,7 @@ function esRutaPublica(url: string): boolean {
 
 // Estado del refresh en curso. Si llegan 5 peticiones al mismo tiempo y todas
 // reciben 401, queremos pedir UN solo refresh y que las demas esperen. Sin esto
-// pediriamos 5 refresh en paralelo (en el mejor caso) o pelearia el orden.
+// se pedirian 5 refresh en paralelo y cada uno invalidaria el anterior.
 let refreshEnCurso = false;
 const tokenSubject = new BehaviorSubject<string | null>(null);
 

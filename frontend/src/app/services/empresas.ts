@@ -6,7 +6,7 @@ import { BaseHttpService } from './base-http.service';
 
 /**
  * Payload del endpoint TRANSACCIONAL POST /api/empresas/registro:
- * crea empresa + admin inicial en una sola transaccion (Bloque 4).
+ * crea empresa + admin inicial en una sola transaccion.
  */
 export interface RegistroPayload {
   empresa: Partial<Empresa>;
@@ -28,8 +28,8 @@ export class EmpresasServices extends BaseHttpService {
   }
 
   /**
-   * Endpoint legacy de creacion (sin admin). Lo conservamos por compatibilidad
-   * con flujos previos; el formulario de registro usa registroTransaccional.
+   * Endpoint de creacion de empresa sin admin. El formulario de registro usa
+   * registroTransaccional.
    */
   addEmpresa(empresa: Empresa): Observable<{ id: number }> {
     return this.post<{ id: number }>('/empresas', empresa);
@@ -38,7 +38,7 @@ export class EmpresasServices extends BaseHttpService {
   /**
    * Registro publico TRANSACCIONAL: crea empresa + admin inicial en una sola
    * peticion atomica. Si falla cualquier paso en el servidor, no queda empresa
-   * huerfana ni hace falta el rollback manual del flujo antiguo.
+   * huerfana.
    */
   registroTransaccional(
     payload: RegistroPayload,

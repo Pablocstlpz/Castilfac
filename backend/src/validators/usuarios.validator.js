@@ -59,7 +59,7 @@ export const validarRestablecerPassword = [
 ];
 
 //validador para POST /usuarios/registro-inicial (endpoint publico para crear el primer admin de una empresa recien creada)
-//el controller fuerza rol='admin' a fuego asi que aqui no valido el rol
+//el controller fuerza siempre rol='admin', asi que aqui no valido el rol
 export const validarRegistroInicial = [
   body("empresa_id")
     .exists({ checkNull: true })

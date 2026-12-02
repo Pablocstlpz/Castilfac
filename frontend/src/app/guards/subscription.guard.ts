@@ -12,7 +12,7 @@ export const subscriptionGuard: CanActivateFn = () => {
   // obtengo el usuario de la sesion
   const usuario = auth.obtenerUsuarioSesion();
 
-  // si no hay usuario rediriggo al login
+  // si no hay usuario redirijo al login
   if (!usuario) {
     return router.createUrlTree(['/login']);
   }
@@ -27,7 +27,7 @@ export const subscriptionGuard: CanActivateFn = () => {
           ? new Date(empresa.fecha_vencimiento)
           : null;
 
-        // si el trial ha vencido rediriggo a la pantalla de pago
+        // si el trial ha vencido redirijo a la pantalla de pago
         if (!fechaVencimiento || ahora > fechaVencimiento) {
           return router.createUrlTree(['/stripe-pagos']);
         }
