@@ -218,7 +218,7 @@ Lo que haría a continuación, por orden de prioridad:
 
 **Pablo M. Del Castillo López**, Full Stack Developer (Automatización e IA) en Indra Group.
 
-[Portfolio](https://portfolio.pablosrv.com) · [LinkedIn](https://www.linkedin.com/in/pablo-m-del-castillo-l%C3%B3pez-5145aa3b8) · [GitHub](https://github.com/Pablocstlpz)
+[Portfolio](https://portfolio.pablosrv.com) · [LinkedIn](https://www.linkedin.com/in/pablo-del-castillo-lopez) · [GitHub](https://github.com/Pablocstlpz)
 
 ## Licencia
 

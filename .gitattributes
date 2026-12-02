@@ -1,0 +1,2 @@
+# Las plantillas de Angular no cuentan como lenguaje principal del repo
+*.html linguist-detectable=false
