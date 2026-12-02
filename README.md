@@ -43,7 +43,7 @@ Cada empresa paga su suscripción con **Stripe** (con 14 días de prueba) y sus 
 | Administrador | `admin@demo.com` | `Demo1234!` |
 | Operario | `operario@demo.com` | `Demo1234!` |
 
-Entra en [castilfac.pablosrv.com](https://castilfac.pablosrv.com) con cualquiera de estas cuentas. Están protegidas: no se pueden editar, borrar ni recuperar su contraseña.
+Entra en [castilfac.pablosrv.com](https://castilfac.pablosrv.com) con cualquiera de estas cuentas. Están protegidas: no se pueden editar, borrar ni recuperar su contraseña. La demo trae 10 clientes, 17 materiales, presupuestos en todos los estados y pedidos en distintas fases de fabricación y cobro, y se restaura cada noche.
 
 <table>
   <tr>
@@ -159,11 +159,13 @@ docker compose up -d --build
 - Frontend: http://localhost:8080
 - API: http://localhost:3000/api
 
-Con `DB_SYNC=true` (valor de `.env.example`) la API crea las tablas al arrancar. Para cargar los datos demo (empresa, catálogo, clientes, un presupuesto y un pedido):
+Con `DB_SYNC=true` (valor de `.env.example`) la API crea las tablas al arrancar. Para cargar los datos demo (empresa, catálogo, clientes, presupuestos y pedidos):
 
 ```bash
 docker compose exec backend npm run db:init
 ```
+
+Para devolver la demo a su estado inicial (borra **todos** los datos): `docker compose exec -e CONFIRMAR_RESET=si backend npm run db:reset`.
 
 Después entra con `admin@demo.com` u `operario@demo.com`. La contraseña es la de `SEED_DEMO_PASSWORD` o, si no la defines, la de por defecto de [`seed-demo.js`](backend/scripts/seed-demo.js).
 

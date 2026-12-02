@@ -35,8 +35,7 @@ describe("sembrarDemo", () => {
     const segunda = await contarFilas();
 
     expect(segunda).toEqual(primera);
-    expect(primera).toMatchObject({ empresas: 1, usuarios: 2, clientes: 2, presupuestos: 1, pedidos: 1, elementos: 2 });
-    expect(primera.materiales).toBeGreaterThanOrEqual(5);
+    expect(primera).toMatchObject({ empresas: 1, usuarios: 2, clientes: 10, presupuestos: 9, pedidos: 5, elementos: 16, materiales: 17 });
   });
 
   it("las cuentas demo pueden iniciar sesion con la contraseña por defecto", async () => {
@@ -49,7 +48,7 @@ describe("sembrarDemo", () => {
     expect(operario.body.usuario.rol).toBe("operario");
   });
 
-  it("la empresa demo tiene datos que mostrar: clientes para el admin y un pedido para el operario", async () => {
+  it("la empresa demo tiene datos que mostrar: clientes para el admin y pedidos en fabricacion para el operario", async () => {
     const { body: sesionAdmin } = await api().post("/api/usuarios/login").send({ correo: EMAIL_ADMIN_DEMO, contraseña: PASSWORD_DEMO_POR_DEFECTO });
     const { body: sesionOperario } = await api().post("/api/usuarios/login").send({ correo: EMAIL_OPERARIO_DEMO, contraseña: PASSWORD_DEMO_POR_DEFECTO });
     const empresaId = sesionAdmin.usuario.empresa_id;
@@ -60,9 +59,9 @@ describe("sembrarDemo", () => {
       .set("Authorization", `Bearer ${sesionOperario.accessToken}`);
 
     expect(clientes.status).toBe(200);
-    expect(clientes.body).toHaveLength(2);
+    expect(clientes.body).toHaveLength(10);
     expect(pedidos.status).toBe(200);
-    expect(pedidos.body).toHaveLength(1);
+    expect(pedidos.body).toHaveLength(2);
   });
 
   it("rechaza una contraseña que no cumple la politica fuerte", async () => {
