@@ -45,6 +45,8 @@ Cada empresa paga su suscripción con **Stripe** (con 14 días de prueba) y sus 
 
 Entra en [castilfac.pablosrv.com](https://castilfac.pablosrv.com) con cualquiera de estas cuentas. Están protegidas: no se pueden editar, borrar ni recuperar su contraseña. La demo trae 10 clientes, 17 materiales, presupuestos en todos los estados y pedidos en distintas fases de fabricación y cobro, y se restaura cada noche.
 
+En la demo pública están desactivados el registro de empresas y la recuperación de contraseña (`MODO_DEMO=true`), así que no envía ningún correo. En local vienen activados.
+
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/admin-inicio.webp" alt="Panel de control del administrador"></td>

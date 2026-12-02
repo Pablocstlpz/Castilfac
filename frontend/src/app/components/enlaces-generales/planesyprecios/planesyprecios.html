@@ -42,10 +42,12 @@
                 </li>
             </ul>
             
-            <a routerLink="/registro" class="text-white bg-primary-600 hover:bg-primary-700 focus:ring-4 focus:ring-primary-200 font-bold rounded-lg text-lg px-5 py-4 text-center dark:text-white dark:focus:ring-primary-900 mt-auto transition-colors shadow-md">
-                {{ 'pricing.cta' | translate }}
+            <a [routerLink]="rutaAlta" class="text-white bg-primary-600 hover:bg-primary-700 focus:ring-4 focus:ring-primary-200 font-bold rounded-lg text-lg px-5 py-4 text-center dark:text-white dark:focus:ring-primary-900 mt-auto transition-colors shadow-md">
+                {{ (modoDemo ? 'demo.tryDemo' : 'pricing.cta') | translate }}
             </a>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-4">{{ 'pricing.ctaNote' | translate }}</p>
+            @if (!modoDemo) {
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-4">{{ 'pricing.ctaNote' | translate }}</p>
+            }
         </div>
     </div>
   </section>

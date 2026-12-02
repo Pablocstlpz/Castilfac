@@ -81,6 +81,15 @@
     "loginFailedMsg": "Ha ocurrido un problema. Comprueba tu correo o contraseña e inténtalo de nuevo.",
     "tryAgain": "Volver a intentarlo"
   },
+  "demo": {
+    "tryDemo": "Probar la demo",
+    "loginTitle": "Cuentas de demostración",
+    "loginHint": "En la demo no se pueden crear cuentas ni recuperar contraseñas. Entra con una de estas:",
+    "admin": "Administrador",
+    "operario": "Operario",
+    "password": "Contraseña",
+    "use": "Usar"
+  },
   "session": {
     "closedTitle": "Sesión cerrada",
     "closedMsg": "Has cerrado tu sesión correctamente. Tus datos están seguros.",

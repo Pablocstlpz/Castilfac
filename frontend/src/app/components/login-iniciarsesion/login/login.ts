@@ -19,6 +19,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { UsuariosServices } from '../../../services/usuarios';
 import { Authentication } from '../../../services/authentication';
 import { environment } from '../../../../environments/environment';
+import { CUENTAS_DEMO, MODO_DEMO, PASSWORD_DEMO } from '../../../shared/demo';
 
 
 //objeto google que viene del script de Google Identity Services cargado en index.html
@@ -47,6 +48,10 @@ const GOOGLE_CLIENT_ID = environment.googleClientId;
 export class Login implements AfterViewInit {
   public userForm!: FormGroup;
   public hidePassword: boolean = true; //variable para mostrar u ocultar la contraseña al pulsar el ojo
+  //en la demo publica no hay registro, recuperacion ni Google: se muestran las cuentas demo
+  protected readonly modoDemo = MODO_DEMO;
+  protected readonly cuentasDemo = CUENTAS_DEMO;
+  protected readonly passwordDemo = PASSWORD_DEMO;
 
   private router = inject(Router);
   private usuarioServicios = inject(UsuariosServices);
@@ -80,6 +85,9 @@ export class Login implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
+    //en la demo no se pinta el boton de Google: ninguna cuenta demo es de Google
+    if (this.modoDemo) return;
+
     //inicializo google identity services y pinto el boton dentro de su contenedor
     google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
@@ -165,6 +173,11 @@ export class Login implements AfterViewInit {
       //si es rate limit vuelvo al login; si es otro error voy a la pantalla de loginfallido como hasta ahora
       this.router.navigate([esRateLimit ? '/login' : '/loginfallido']);
     }, 700);
+  }
+
+  //rellena el formulario con una cuenta demo para entrar con un clic
+  usarCuentaDemo(email: string): void {
+    this.userForm.setValue({ emailUsuario: email, password: this.passwordDemo });
   }
 
   //funcion para resetear el formulario

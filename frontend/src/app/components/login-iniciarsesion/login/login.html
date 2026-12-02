@@ -49,14 +49,16 @@
             }
           </mat-form-field>
 
-          <div class="flex justify-end mt-1">
-            <a
-              routerLink="/restablecer-password"
-              class="text-sm font-medium text-blue-600 hover:text-blue-500 transition-colors"
-            >
-              {{ 'auth.forgotPassword' | translate }}
-            </a>
-          </div>
+          @if (!modoDemo) {
+            <div class="flex justify-end mt-1">
+              <a
+                routerLink="/restablecer-password"
+                class="text-sm font-medium text-blue-600 hover:text-blue-500 transition-colors"
+              >
+                {{ 'auth.forgotPassword' | translate }}
+              </a>
+            </div>
+          }
         </div>
 
         <div class="pt-2 space-y-3">
@@ -70,27 +72,58 @@
             {{ 'auth.submit' | translate }}
           </button>
 
-          <div class="flex items-center gap-3">
-            <hr class="flex-1 border-slate-200" />
-            <span class="text-xs text-slate-400 font-medium">{{ 'auth.orContinue' | translate }}</span>
-            <hr class="flex-1 border-slate-200" />
+          @if (!modoDemo) {
+            <div class="flex items-center gap-3">
+              <hr class="flex-1 border-slate-200" />
+              <span class="text-xs text-slate-400 font-medium">{{ 'auth.orContinue' | translate }}</span>
+              <hr class="flex-1 border-slate-200" />
+            </div>
+
+            <!-- El SDK de Google renderiza aqui el boton oficial -->
+            <div id="google-signin-btn" class="flex justify-center"></div>
+          }
+        </div>
+
+        @if (modoDemo) {
+          <div class="mt-6 border-t border-slate-100 pt-6">
+            <p class="text-sm font-semibold text-slate-800">{{ 'demo.loginTitle' | translate }}</p>
+            <p class="text-xs text-slate-500 mt-1 mb-3">{{ 'demo.loginHint' | translate }}</p>
+            <ul class="space-y-2">
+              @for (cuenta of cuentasDemo; track cuenta.email) {
+                <li
+                  class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
+                >
+                  <div class="min-w-0">
+                    <p class="text-xs font-medium text-slate-500">{{ 'demo.' + cuenta.rol | translate }}</p>
+                    <p class="text-sm font-mono text-slate-800 truncate">{{ cuenta.email }}</p>
+                  </div>
+                  <button
+                    type="button"
+                    (click)="usarCuentaDemo(cuenta.email)"
+                    class="shrink-0 text-sm font-semibold text-blue-600 hover:text-blue-500 transition-colors"
+                  >
+                    {{ 'demo.use' | translate }}
+                  </button>
+                </li>
+              }
+            </ul>
+            <p class="text-xs text-slate-500 mt-3">
+              {{ 'demo.password' | translate }}: <span class="font-mono text-slate-800">{{ passwordDemo }}</span>
+            </p>
           </div>
-
-          <!-- El SDK de Google renderiza aqui el boton oficial -->
-          <div id="google-signin-btn" class="flex justify-center"></div>
-        </div>
-
-        <div class="text-center mt-6 border-t border-slate-100 pt-6">
-          <p class="text-sm text-slate-600">
-            {{ 'auth.noAccount' | translate }}
-            <a
-              routerLink="/registro"
-              class="font-bold text-blue-600 hover:text-blue-500 transition-colors"
-            >
-              {{ 'auth.registerHere' | translate }}
-            </a>
-          </p>
-        </div>
+        } @else {
+          <div class="text-center mt-6 border-t border-slate-100 pt-6">
+            <p class="text-sm text-slate-600">
+              {{ 'auth.noAccount' | translate }}
+              <a
+                routerLink="/registro"
+                class="font-bold text-blue-600 hover:text-blue-500 transition-colors"
+              >
+                {{ 'auth.registerHere' | translate }}
+              </a>
+            </p>
+          </div>
+        }
       </form>
     </div>
   </div>

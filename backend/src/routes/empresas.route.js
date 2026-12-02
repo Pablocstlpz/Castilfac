@@ -27,16 +27,19 @@ import {
   validarRegistroTransaccional,
 } from "../validators/empresas.validator.js";
 import { registroRateLimit } from "../middlewares/rateLimit.middleware.js";
+import { bloquearEnDemo } from "../middlewares/demo.middleware.js";
 
 const router = Router();
 
 //RUTAS PUBLICAS (las necesito en el flujo de registro y verificacion por email)
+//en la demo publica (MODO_DEMO=true) bloquearEnDemo las corta antes de enviar ningun correo
 //aplico rate-limit para limitar abuso de creacion de empresas y envio de emails de verificacion
 
 //endpoint TRANSACCIONAL: crea empresa + admin en una sola transaccion
 //es el endpoint que usa el formulario de registro publico del frontend
 router.post(
   "/empresas/registro",
+  bloquearEnDemo,
   registroRateLimit,
   validarRegistroTransaccional,
   registroTransaccional,
@@ -44,10 +47,11 @@ router.post(
 
 //endpoint legacy de creacion de empresa sin admin
 //lo mantengo por compatibilidad con integraciones externas, pero el form de registro ya no lo usa
-router.post("/empresas", registroRateLimit, validarCrearEmpresa, createEmpresa);
+router.post("/empresas", bloquearEnDemo, registroRateLimit, validarCrearEmpresa, createEmpresa);
 router.get("/empresas/verificar/:token", validarVerificarToken, verificarEmailEmpresa);
 router.post(
   "/empresas/reenviar-verificacion",
+  bloquearEnDemo,
   registroRateLimit,
   validarReenviarVerificacion,
   reenviarVerificacionEmpresa,

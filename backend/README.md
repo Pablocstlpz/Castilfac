@@ -78,6 +78,7 @@ Plantilla completa en [`../.env.example`](../.env.example). Las marcadas como ob
 | `STRIPE_SECRET_KEY` | sí | | Clave secreta de Stripe (`sk_test_...`) |
 | `STRIPE_WEBHOOK_SECRET` | no | | Secreto de firma del webhook (`whsec_...`); sin él el webhook rechaza todo |
 | `DEMO_EMAILS` | no | `admin@demo.com,operario@demo.com` | Cuentas protegidas contra edición, borrado y recuperación de contraseña |
+| `MODO_DEMO` | no | `false` (`true` en `docker-compose.yml`) | Demo pública: cierra el registro, la recuperación de contraseña y el reenvío de verificación con 403 `DEMO_DESACTIVADO`, así que no se envía ningún correo |
 | `SEED_DEMO_PASSWORD` | no | `Demo1234!` | Contraseña de las cuentas demo (solo `db:init`); debe cumplir la política fuerte |
 
 ## Scripts

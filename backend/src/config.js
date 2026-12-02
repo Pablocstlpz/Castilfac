@@ -38,6 +38,11 @@ export const DEMO_EMAILS = (process.env.DEMO_EMAILS || "admin@demo.com,operario@
 export const esEmailDemo = (email) =>
   typeof email === "string" && DEMO_EMAILS.includes(email.trim().toLowerCase())
 
+//modo demo publica: con MODO_DEMO=true se cierran el registro, la recuperacion de contraseña
+//y el reenvio de verificacion, que son las unicas rutas publicas que envian correo.
+//Se lee en cada peticion (no al importar) para poder activarlo y desactivarlo en las pruebas
+export const modoDemoActivo = () => process.env.MODO_DEMO === "true"
+
 //variables que SIEMPRE deben estar definidas para que la app arranque
 const VARIABLES_REQUERIDAS = [
   "SECRET_KEY",

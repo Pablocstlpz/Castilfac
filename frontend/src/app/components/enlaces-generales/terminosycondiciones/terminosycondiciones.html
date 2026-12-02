@@ -11,7 +11,9 @@
     <nav class="bg-white border-b border-slate-200 sticky top-0 z-10">
         <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
             <div class="text-xl font-extrabold text-blue-600 tracking-tighter">{{ 'common.brand' | translate }}</div>
-            <a routerLink="/registro" class="text-sm font-medium text-slate-500 hover:text-blue-600 transition-colors">{{ 'legal.terms.backToRegister' | translate }}</a>
+            @if (!modoDemo) {
+              <a routerLink="/registro" class="text-sm font-medium text-slate-500 hover:text-blue-600 transition-colors">{{ 'legal.terms.backToRegister' | translate }}</a>
+            }
         </div>
     </nav>
 
@@ -74,9 +76,11 @@
 
             <div class="mt-12 pt-8 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <p class="text-sm text-slate-500">{{ 'legal.terms.footerNote' | translate }}</p>
-                <a routerLink="/registro" class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors shadow-sm w-full sm:w-auto">
-                    {{ 'legal.terms.acceptButton' | translate }}
-                </a>
+                @if (!modoDemo) {
+                  <a routerLink="/registro" class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors shadow-sm w-full sm:w-auto">
+                      {{ 'legal.terms.acceptButton' | translate }}
+                  </a>
+                }
             </div>
 
         </div>

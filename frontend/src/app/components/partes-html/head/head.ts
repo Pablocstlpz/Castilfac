@@ -2,6 +2,7 @@ import { NgClass } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { MODO_DEMO } from '../../../shared/demo';
 import { Authentication } from '../../../services/authentication';
 import { AppLanguage, LanguageService } from '../../../services/language.service';
 
@@ -12,6 +13,7 @@ import { AppLanguage, LanguageService } from '../../../services/language.service
   styleUrl: './head.css',
 })
 export class Head {
+  protected readonly modoDemo = MODO_DEMO;
   private authentication = inject(Authentication);
   private router = inject(Router);
   private language = inject(LanguageService);

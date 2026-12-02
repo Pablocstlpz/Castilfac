@@ -81,6 +81,15 @@
     "loginFailedMsg": "Something went wrong. Check your email or password and try again.",
     "tryAgain": "Try again"
   },
+  "demo": {
+    "tryDemo": "Try the demo",
+    "loginTitle": "Demo accounts",
+    "loginHint": "Sign-up and password recovery are disabled in the demo. Sign in with one of these:",
+    "admin": "Administrator",
+    "operario": "Workshop operator",
+    "password": "Password",
+    "use": "Use"
+  },
   "session": {
     "closedTitle": "Session closed",
     "closedMsg": "You have logged out successfully. Your data is safe.",

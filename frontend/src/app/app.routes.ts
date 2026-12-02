@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
 import { subscriptionGuard } from './guards/subscription.guard';
 import { roleGuard } from './guards/role.guard';
+import { fueraDeDemoGuard } from './guards/demo.guard';
 
 export const routes: Routes = [
   // Lazy loading (carga diferida)
@@ -37,6 +38,7 @@ export const routes: Routes = [
   },
   {
     path: 'registro',
+    canActivate: [fueraDeDemoGuard],
     loadComponent: () =>
       import('./components/registro-creacion/registro/registro').then((m) => m.Registro),
   },
@@ -56,6 +58,7 @@ export const routes: Routes = [
   },
   {
     path: 'creaccioncorrecta',
+    canActivate: [fueraDeDemoGuard],
     loadComponent: () =>
       import('./components/registro-creacion/creaccioncorrecta/creaccioncorrecta').then(
         (m) => m.Creaccioncorrecta,
@@ -63,6 +66,7 @@ export const routes: Routes = [
   },
   {
     path: 'creacionfallida',
+    canActivate: [fueraDeDemoGuard],
     loadComponent: () =>
       import('./components/registro-creacion/creacionfallida/creacionfallida').then(
         (m) => m.Creacionfallida,
@@ -70,6 +74,7 @@ export const routes: Routes = [
   },
   {
     path: 'creacionespera',
+    canActivate: [fueraDeDemoGuard],
     loadComponent: () =>
       import('./components/registro-creacion/creacionespera/creacionespera').then(
         (m) => m.Creacionespera,
@@ -277,6 +282,7 @@ export const routes: Routes = [
   },
   {
     path: 'registro-verificacion',
+    canActivate: [fueraDeDemoGuard],
     loadComponent: () =>
       import('./components/registro-verificacion/registro-verificacion').then(
         (m) => m.RegistroVerificacion,
@@ -284,6 +290,7 @@ export const routes: Routes = [
   },
   {
     path: 'verificacion-exito',
+    canActivate: [fueraDeDemoGuard],
     loadComponent: () =>
       import('./components/registro-verificacion/verificacion-exito/verificacion-exito').then(
         (m) => m.VerificacionExito,
@@ -291,6 +298,7 @@ export const routes: Routes = [
   },
   {
     path: 'restablecer-password',
+    canActivate: [fueraDeDemoGuard],
     loadComponent: () =>
       import('./components/restablecer-password/restablecer-password').then(
         (m) => m.RestablecerPassword,
@@ -298,6 +306,7 @@ export const routes: Routes = [
   },
   {
     path: 'email-enviado',
+    canActivate: [fueraDeDemoGuard],
     loadComponent: () =>
       import('./components/restablecer-password/email-enviado/email-enviado').then(
         (m) => m.EmailEnviado,
@@ -305,6 +314,7 @@ export const routes: Routes = [
   },
   {
     path: 'password-nueva',
+    canActivate: [fueraDeDemoGuard],
     loadComponent: () =>
       import('./components/restablecer-password/password-nueva/password-nueva').then(
         (m) => m.PasswordNueva,
@@ -312,6 +322,7 @@ export const routes: Routes = [
   },
   {
     path: 'password-cambiada',
+    canActivate: [fueraDeDemoGuard],
     loadComponent: () =>
       import('./components/restablecer-password/password-cambiada/password-cambiada').then(
         (m) => m.PasswordCambiada,

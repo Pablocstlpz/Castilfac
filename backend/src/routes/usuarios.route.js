@@ -32,10 +32,12 @@ import {
   passwordResetRateLimit,
   registroRateLimit,
 } from "../middlewares/rateLimit.middleware.js";
+import { bloquearEnDemo } from "../middlewares/demo.middleware.js";
 
 const router = Router();
 
 //RUTAS PUBLICAS (no requieren JWT)
+//las que crean cuentas o envian correo se cortan en la demo publica (bloquearEnDemo)
 //cada una pasa por su rate-limit y su validator antes de llegar al controller
 router.post(
   "/usuarios/login",
@@ -45,12 +47,14 @@ router.post(
 );
 router.post(
   "/usuarios/recuperar-password",
+  bloquearEnDemo,
   passwordResetRateLimit,
   validarRecuperarPassword,
   solicitarRecuperacion,
 );
 router.post(
   "/usuarios/restablecer-password",
+  bloquearEnDemo,
   passwordResetRateLimit,
   validarRestablecerPassword,
   restablecerPassword,
@@ -59,6 +63,7 @@ router.post(
 //el controller valida estas invariantes para que no se use como puerta trasera
 router.post(
   "/usuarios/registro-inicial",
+  bloquearEnDemo,
   registroRateLimit,
   validarRegistroInicial,
   crearAdminInicial,

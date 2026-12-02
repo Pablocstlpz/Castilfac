@@ -49,6 +49,9 @@ services:
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
       DEMO_EMAILS: ${DEMO_EMAILS:-admin@demo.com,operario@demo.com}
+      # Demo publica: sin registro ni recuperacion de contraseña (no se envia ningun correo).
+      # Activado por defecto; .env.example lo pone a false para el entorno local.
+      MODO_DEMO: ${MODO_DEMO:-true}
     depends_on:
       mariadb:
         condition: service_healthy
