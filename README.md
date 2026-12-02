@@ -185,7 +185,7 @@ cd ../frontend && npm ci && npm start   # http://localhost:4200
 
 ## Tests
 
-**85 tests de integración** (Vitest + Supertest) contra un **MariaDB real**, no contra mocks de la base de datos. Cada fichero recrea el esquema y monta dos empresas con su admin y su operario para comprobar el aislamiento entre ellas:
+**95 tests de integración** (Vitest + Supertest) contra un **MariaDB real**, no contra mocks de la base de datos. Cada fichero recrea el esquema y monta dos empresas con su admin y su operario para comprobar el aislamiento entre ellas:
 
 | Área | Qué se comprueba |
 |---|---|
